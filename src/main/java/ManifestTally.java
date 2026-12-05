@@ -6,8 +6,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -15,18 +17,31 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-/** Processes manifests and prints the daily report. Known defects are documented in DIAGNOSIS.md. */
+/** Coordinates parallel manifest processing, combines completed results, and prints the daily report. */
 final class ManifestTally {
     // Only the thread coordinating the tally changes these combined results.
-    final Map<String, Long> totals = new HashMap<>();   // kilograms loaded per vessel
-    long overweightContainers = 0;                                   // containers over their legal limit
-    final List<String> warnings = new ArrayList<>();     // one flag per overweight container
+    private final Map<String, Long> totals = new HashMap<>();
+    private long overweightContainers = 0;
+    private final Set<String> warnings = new LinkedHashSet<>();
+
+    // Return snapshots so callers cannot change the results or observe later resets.
+    Map<String, Long> totals() {
+        return Map.copyOf(totals);
+    }
+
+    long overweightContainers() {
+        return overweightContainers;
+    }
+
+    List<String> warnings() {
+        return List.copyOf(warnings);
+    }
 
     // Each file task owns its collections and returns a completed snapshot.
     static TallyResult processFile(Path f) throws IOException {
         Map<String, Long> fileTotals = new LinkedHashMap<>();
         long fileOverweight = 0;
-        List<String> fileWarnings = new ArrayList<>();
+        Set<String> fileWarnings = new LinkedHashSet<>();
         long lineNumber = 0;
         try (BufferedReader r = ManifestFiles.openLog(f)) {
             String line;
@@ -45,7 +60,7 @@ final class ManifestTally {
                 fileTotals.put(key, Math.addExact(fileTotals.getOrDefault(key, 0L), value));
                 if (value > rule.limit()) {
                     fileOverweight++;
-                    addWarning(fileWarnings, "Overweight: " + id + " on " + key + ", " + value
+                    fileWarnings.add("Overweight: " + id + " on " + key + ", " + value
                             + " kg (" + rule.label() + " limit " + rule.limit() + ")");
                 }
             }
@@ -55,7 +70,7 @@ final class ManifestTally {
         } catch (IOException e) {
             throw new IOException("could not process " + f + ": " + e.getMessage(), e);
         }
-        return new TallyResult(fileTotals, fileOverweight, fileWarnings);
+        return new TallyResult(fileTotals, fileOverweight, new ArrayList<>(fileWarnings));
     }
 
     // Called by the coordinating thread after collecting a worker result.
@@ -64,17 +79,7 @@ final class ManifestTally {
             totals.merge(entry.getKey(), entry.getValue(), Math::addExact);
         }
         overweightContainers += result.overweightContainers();
-        for (String warning : result.warnings()) {
-            addWarning(warnings, warning);
-        }
-    }
-
-    private static void addWarning(List<String> warnings, String msg) {
-        boolean seen = false;
-        for (String w : warnings) {
-            if (w.equals(msg)) { seen = true; break; }
-        }
-        if (!seen) warnings.add(msg);
+        warnings.addAll(result.warnings());
     }
 
     long tally(int threads) throws Exception {

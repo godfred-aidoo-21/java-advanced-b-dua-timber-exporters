@@ -168,12 +168,12 @@ public class TallyChecks {
         List<String> warningOrder = null;
         for (int threads : new int[] {1, 8, 16, 32}) {
             var job = new ManifestTally();
-            require(job.tally(threads) == 191802923L && job.totals.size() == 150, "wrong sample totals");
-            require(job.totals.equals(totals), "incorrect per-vessel total");
-            require(job.overweightContainers == count && count == 251, "incorrect overweight count");
-            require(new HashSet<>(job.warnings).equals(warnings) && job.warnings.size() == warnings.size(), "wrong warnings");
-            if (warningOrder != null) require(job.warnings.equals(warningOrder), "unstable warning order");
-            warningOrder = List.copyOf(job.warnings);
+            require(job.tally(threads) == 191802923L && job.totals().size() == 150, "wrong sample totals");
+            require(job.totals().equals(totals), "incorrect per-vessel total");
+            require(job.overweightContainers() == count && count == 251, "incorrect overweight count");
+            require(new HashSet<>(job.warnings()).equals(warnings) && job.warnings().size() == warnings.size(), "wrong warnings");
+            if (warningOrder != null) require(job.warnings().equals(warningOrder), "unstable warning order");
+            warningOrder = List.copyOf(job.warnings());
         }
         clean();
     }
@@ -276,21 +276,33 @@ public class TallyChecks {
                 + "B,D1,DOMESTIC,27999\nB,D2,DOMESTIC,28000\nB,D3,DOMESTIC,28001\nS,DUP,EXPORT,27000\n");
         Files.writeString(second, "S,DUP,EXPORT,27000\n");
         var job = new ManifestTally();
-        require(job.tally(8) == 216000 && job.overweightContainers == 4, "wrong fixture total or count");
-        require(job.totals.equals(Map.of("B", 162000L, "S", 54000L)), "shared vessel not combined");
+        require(job.tally(8) == 216000 && job.overweightContainers() == 4, "wrong fixture total or count");
+        require(job.totals().equals(Map.of("B", 162000L, "S", 54000L)), "shared vessel not combined");
         List<String> warnings = List.of("Overweight: E3 on B, 26001 kg (export limit 26000)",
                 "Overweight: D3 on B, 28001 kg (domestic limit 28000)",
                 "Overweight: DUP on S, 27000 kg (export limit 26000)");
-        require(job.warnings.equals(warnings), "duplicate warning or wrong order");
+        require(job.warnings().equals(warnings), "duplicate warning or wrong order");
         if (mode.equals("batch")) {
-            require(job.tally(1) == 216000 && job.warnings.equals(warnings), "repeat call changed result");
+            try {
+                job.totals().clear();
+                throw new AssertionError("caller can change combined totals");
+            } catch (UnsupportedOperationException expected) {}
+            try {
+                job.warnings().clear();
+                throw new AssertionError("caller can change combined warnings");
+            } catch (UnsupportedOperationException expected) {}
+            require(job.tally(1) == 216000 && job.warnings().equals(warnings), "repeat call changed result");
             String report = captureReport(job, false);
             String expected = "2 vessels loaded, 216000 kg in total.\n4 containers over their legal limit, for example:\n"
                     + "  " + String.join("\n  ", warnings) + "\n";
             require(report.replace("\r\n", "\n").equals(expected), "report wording changed");
         } else if (mode.equals("failure")) {
+            Map<String, Long> savedTotals = job.totals();
+            List<String> savedWarnings = job.warnings();
             Files.writeString(second, "V,BAD,EXPORT,nope\n");
             require(captureReport(job, true).isEmpty(), "failed batch printed success");
+            require(savedTotals.equals(Map.of("B", 162000L, "S", 54000L))
+                    && savedWarnings.equals(warnings), "saved snapshots changed after batch reset");
             empty(job);
             Files.delete(second);
             Files.createDirectory(second);
@@ -332,7 +344,7 @@ public class TallyChecks {
     }
 
     private static void empty(ManifestTally job) {
-        require(job.totals.isEmpty() && job.overweightContainers == 0 && job.warnings.isEmpty(), "partial result published");
+        require(job.totals().isEmpty() && job.overweightContainers() == 0 && job.warnings().isEmpty(), "partial result published");
         clean();
     }
 }

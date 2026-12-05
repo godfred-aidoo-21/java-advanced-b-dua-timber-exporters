@@ -19,12 +19,12 @@ final class StressHarness {
             ManifestTally job = new ManifestTally();
             long grand = job.tally(threads);
             boolean crashed = crashedWorkers.get() > before;
-            boolean bad = grand != expGrand || job.overweightContainers != expScalar || job.warnings.size() != expWarnings;
+            boolean bad = grand != expGrand || job.overweightContainers() != expScalar || job.warnings().size() != expWarnings;
             if (crashed) crashedRuns++;
             if (bad) wrong++;
             if ((crashed || bad) && shown++ < 10) {
                 System.out.println("run " + i + ": grand " + grand + " (expected " + expGrand + "), overweight containers "
-                        + job.overweightContainers + " (expected " + expScalar + "), overweight flags " + job.warnings.size()
+                        + job.overweightContainers() + " (expected " + expScalar + "), overweight flags " + job.warnings().size()
                         + " (expected " + expWarnings + ")" + (crashed ? ", a worker thread crashed" : ""));
             }
         }
