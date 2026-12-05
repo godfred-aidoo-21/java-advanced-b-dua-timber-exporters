@@ -27,18 +27,20 @@ final class ManifestTally {
         Map<String, Long> fileTotals = new LinkedHashMap<>();
         long fileOverweight = 0;
         List<String> fileWarnings = new ArrayList<>();
+        long lineNumber = 0;
         try (BufferedReader r = ManifestFiles.openLog(f)) {
             String line;
             while ((line = r.readLine()) != null) {
+                lineNumber++;
                 // Cancellation is cooperative; a blocked read must return first.
                 if (Thread.currentThread().isInterrupted()) {
                     throw new InterruptedIOException("manifest processing interrupted");
                 }
-                String[] p = line.split(",");
-                String key = p[0];
-                String id = p[1];
-                ConsignmentType type = ConsignmentType.valueOf(p[2]);
-                long value = Long.parseLong(p[3]);
+                ManifestRecord record = ManifestRecord.parse(line, f, lineNumber);
+                String key = record.vessel();
+                String id = record.container();
+                ConsignmentType type = record.type();
+                long value = record.weight();
                 ConsignmentType.WeightRule rule = type.rule();
                 fileTotals.put(key, fileTotals.getOrDefault(key, 0L) + value);
                 if (value > rule.limit()) {
@@ -48,7 +50,7 @@ final class ManifestTally {
                 }
             }
         } catch (IOException e) {
-            throw new IOException("could not read " + f + ": " + e.getMessage(), e);
+            throw new IOException("could not process " + f + ": " + e.getMessage(), e);
         }
         return new TallyResult(fileTotals, fileOverweight, fileWarnings);
     }
