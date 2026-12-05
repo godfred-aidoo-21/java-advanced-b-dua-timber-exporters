@@ -1,0 +1,5 @@
+﻿Expected negative control: an isolated test copy expects 191802924 kg instead of 191802923.
+Maven exit code: 1
+Test groups: 16 passed, 1 failed.
+Maven correctly reported BUILD FAILURE. Child stdout and stderr may interleave in the raw Maven output.
+Only the temporary copy under target/ was changed; real source and test files were untouched by this control.

@@ -1,606 +1,606 @@
 ﻿[
     {
-        "File":  "EXPECTED.txt",
+        "Path":  "data/EXPECTED.txt",
         "Hash":  "35BB2E5273DBCEEEFFB9C1A04A7BCFBC969FDA89A1E0C99CE6B9B79F59EE0FEA"
     },
     {
-        "File":  "VESSEL_001_manifest.log",
+        "Path":  "data/VESSEL_001_manifest.log",
         "Hash":  "70742CC03E81BE3C9023E4FFCE7A83E4C21623F0BF7E1A721B8A6717F5CA59BE"
     },
     {
-        "File":  "VESSEL_002_manifest.log",
+        "Path":  "data/VESSEL_002_manifest.log",
         "Hash":  "F2B7FC1D5A3ABC87F504ED09F213D41C1A5243ED78230072BF35C8DCAA9F9FE5"
     },
     {
-        "File":  "VESSEL_003_manifest.log",
+        "Path":  "data/VESSEL_003_manifest.log",
         "Hash":  "B9831D3777B01209B67B47FA76786E938A7E508841ED6AFFEA9796AB006FCE32"
     },
     {
-        "File":  "VESSEL_004_manifest.log",
+        "Path":  "data/VESSEL_004_manifest.log",
         "Hash":  "A9065AAB6402D62C29B9920C67F9E71775F5FA4CD91854554F233F76F120E360"
     },
     {
-        "File":  "VESSEL_005_manifest.log",
+        "Path":  "data/VESSEL_005_manifest.log",
         "Hash":  "C5961EF3F8B88A7B45D819F71A53DC0737EA6C8F8541B2AAE72FB59AAC3D189B"
     },
     {
-        "File":  "VESSEL_006_manifest.log",
+        "Path":  "data/VESSEL_006_manifest.log",
         "Hash":  "AEB6E474C7033E94D7D3955380B42FD52F5DD45B852929746E4FD01E5E6E22D4"
     },
     {
-        "File":  "VESSEL_007_manifest.log",
+        "Path":  "data/VESSEL_007_manifest.log",
         "Hash":  "D6D5C30E229C9F549F395E5EC1C4E893D96CD9B3B17B9CD8C3CBCD1CC74DEC59"
     },
     {
-        "File":  "VESSEL_008_manifest.log",
+        "Path":  "data/VESSEL_008_manifest.log",
         "Hash":  "8D35341D9AD61F1F1D0C84852E93B381523C702CD7F193896056350B8DEBAEF0"
     },
     {
-        "File":  "VESSEL_009_manifest.log",
+        "Path":  "data/VESSEL_009_manifest.log",
         "Hash":  "29395DA4BEA536BCA30E551A399ADA759DC831CE4DE32A7C1AADBE148324A299"
     },
     {
-        "File":  "VESSEL_010_manifest.log",
+        "Path":  "data/VESSEL_010_manifest.log",
         "Hash":  "5F58865018260BEB638F91C18E5C56472FB028267C0ED0745685BE19C2654A55"
     },
     {
-        "File":  "VESSEL_011_manifest.log",
+        "Path":  "data/VESSEL_011_manifest.log",
         "Hash":  "194F67CA66449EFCEF661BDB953C6F092C92780622983EBA019AEC30D0AA8C18"
     },
     {
-        "File":  "VESSEL_012_manifest.log",
+        "Path":  "data/VESSEL_012_manifest.log",
         "Hash":  "DFED2C82FAB17BF47AC4466684F0011C48DFEBE8080299AC0615BA1184F912A5"
     },
     {
-        "File":  "VESSEL_013_manifest.log",
+        "Path":  "data/VESSEL_013_manifest.log",
         "Hash":  "46083DD1C366C583E12BE738E245E2B11B46FC1F96980E825BA38C7DA7584110"
     },
     {
-        "File":  "VESSEL_014_manifest.log",
+        "Path":  "data/VESSEL_014_manifest.log",
         "Hash":  "565A5984EAA51B09F009EF944C4C2308E65C11BC097568CD1ECA0B6EDC66B037"
     },
     {
-        "File":  "VESSEL_015_manifest.log",
+        "Path":  "data/VESSEL_015_manifest.log",
         "Hash":  "E70A76B67B8512D3FA70AAC674E092464822F1FDA29F9BE3DD7DB0F252EBFC9B"
     },
     {
-        "File":  "VESSEL_016_manifest.log",
+        "Path":  "data/VESSEL_016_manifest.log",
         "Hash":  "C6D63B3DE52B6480FFEFE8DAEA4221212EF618301FA543AF1374DD4892023141"
     },
     {
-        "File":  "VESSEL_017_manifest.log",
+        "Path":  "data/VESSEL_017_manifest.log",
         "Hash":  "9DEC54685E29904EDB8410FCFB50DF7D7F5A6D2B81DC58BFBAF53C9F027B69F9"
     },
     {
-        "File":  "VESSEL_018_manifest.log",
+        "Path":  "data/VESSEL_018_manifest.log",
         "Hash":  "1AC06D49DE6FC02E43B58CDDCB0D57402782D4B07697E6295F5E23A7BED78E11"
     },
     {
-        "File":  "VESSEL_019_manifest.log",
+        "Path":  "data/VESSEL_019_manifest.log",
         "Hash":  "87549F6BFB53E9960AA1FD478D1E38CC6E8C7F5E962FD8273ECBFCC48E3CDC18"
     },
     {
-        "File":  "VESSEL_020_manifest.log",
+        "Path":  "data/VESSEL_020_manifest.log",
         "Hash":  "026E8594EEFA1629D1F2F033D38F843AA6584CAEF07D77FAAC9AB7735346A2A0"
     },
     {
-        "File":  "VESSEL_021_manifest.log",
+        "Path":  "data/VESSEL_021_manifest.log",
         "Hash":  "6A89AC3B9C547C8550C07D0FB1A039B8201D1EC3D55E8EC28FFF1EC843477BEF"
     },
     {
-        "File":  "VESSEL_022_manifest.log",
+        "Path":  "data/VESSEL_022_manifest.log",
         "Hash":  "AD5956D991705AF4933344C7CEC441181170256356700B8876FA7CA83039BE0A"
     },
     {
-        "File":  "VESSEL_023_manifest.log",
+        "Path":  "data/VESSEL_023_manifest.log",
         "Hash":  "4304F4FA490CBFAF264F98ECF21683031467D9149F8E450A411D9FB04AC06CF1"
     },
     {
-        "File":  "VESSEL_024_manifest.log",
+        "Path":  "data/VESSEL_024_manifest.log",
         "Hash":  "8843DAFE37E934C29A355B111FFF958A534A0693E64D0704EB066165EED0502D"
     },
     {
-        "File":  "VESSEL_025_manifest.log",
+        "Path":  "data/VESSEL_025_manifest.log",
         "Hash":  "5FA977C5B21C71B98427E5AFC43360932760FB128A9C95C0F10D7BE835C0891C"
     },
     {
-        "File":  "VESSEL_026_manifest.log",
+        "Path":  "data/VESSEL_026_manifest.log",
         "Hash":  "9B9C66D04D8CDCA0B6E9D6AA8DEB9AC689EFDB0A9469CCC9C7F5B8AF0CF4D114"
     },
     {
-        "File":  "VESSEL_027_manifest.log",
+        "Path":  "data/VESSEL_027_manifest.log",
         "Hash":  "3A9C89461B54467A3CD52DD20CAAD8E6907159FB6F6B9C36E856CFF5EDF81391"
     },
     {
-        "File":  "VESSEL_028_manifest.log",
+        "Path":  "data/VESSEL_028_manifest.log",
         "Hash":  "8E8ECD8E91896831E6C9B836137FC0C162FBA4CF37A8ABB18E707E01CF3AAFF5"
     },
     {
-        "File":  "VESSEL_029_manifest.log",
+        "Path":  "data/VESSEL_029_manifest.log",
         "Hash":  "C11B7857D7EB3347A727452964A66DF6842B4AC4DABEC00E766A6E69C7D13DB6"
     },
     {
-        "File":  "VESSEL_030_manifest.log",
+        "Path":  "data/VESSEL_030_manifest.log",
         "Hash":  "915C5A781BD312A25F665C427A91C1EEC99B79DEE99612FFA0EA56A773EAC660"
     },
     {
-        "File":  "VESSEL_031_manifest.log",
+        "Path":  "data/VESSEL_031_manifest.log",
         "Hash":  "B64C896078CCAFED9678F718B70D0E551F09062049366F78AFBB7215024ECB12"
     },
     {
-        "File":  "VESSEL_032_manifest.log",
+        "Path":  "data/VESSEL_032_manifest.log",
         "Hash":  "9A625614BE516DF23B943CE8755AB13E7FF1288CA38256187EE37CCAF036C012"
     },
     {
-        "File":  "VESSEL_033_manifest.log",
+        "Path":  "data/VESSEL_033_manifest.log",
         "Hash":  "CA791F2041B8AA076AFE513163AC2CD4CCF7533CB4B66C88B10AF198A6CACC9A"
     },
     {
-        "File":  "VESSEL_034_manifest.log",
+        "Path":  "data/VESSEL_034_manifest.log",
         "Hash":  "0753685CA413413FACC5317C6A1072A7E5B7DB0B0F039F71CD8DDB85C30FB0EB"
     },
     {
-        "File":  "VESSEL_035_manifest.log",
+        "Path":  "data/VESSEL_035_manifest.log",
         "Hash":  "12AB2A692DD5799160BC6F83A8BD02FD6929298791DD446E5A425CBDABB4C7C1"
     },
     {
-        "File":  "VESSEL_036_manifest.log",
+        "Path":  "data/VESSEL_036_manifest.log",
         "Hash":  "5D06EA2BDA4A0A1A2709494CE5189FA63E28149847A01E6D5DC47F78D6C2C358"
     },
     {
-        "File":  "VESSEL_037_manifest.log",
+        "Path":  "data/VESSEL_037_manifest.log",
         "Hash":  "5D44373DE6B3DDA96E9AF170F053AE63541839F55F58CC31C5A8A7F2BFAE4454"
     },
     {
-        "File":  "VESSEL_038_manifest.log",
+        "Path":  "data/VESSEL_038_manifest.log",
         "Hash":  "66269F7F9FF5114D80AB2D2738ABD855AFAC50E7C57345292C1C69ACF7C049F3"
     },
     {
-        "File":  "VESSEL_039_manifest.log",
+        "Path":  "data/VESSEL_039_manifest.log",
         "Hash":  "BE6CAD36422CDF52939DCC60D5BB32C2325C2C75329B0CEDB43CEC602A596C44"
     },
     {
-        "File":  "VESSEL_040_manifest.log",
+        "Path":  "data/VESSEL_040_manifest.log",
         "Hash":  "2A242A16F184B922A99CA14691ACA5C058918A8D80FC9075A524EF1854837131"
     },
     {
-        "File":  "VESSEL_041_manifest.log",
+        "Path":  "data/VESSEL_041_manifest.log",
         "Hash":  "429201F85AC82D41BEFC8F4377EE2F1FABAA50A7B4F94A358EC0E13113B5B6C5"
     },
     {
-        "File":  "VESSEL_042_manifest.log",
+        "Path":  "data/VESSEL_042_manifest.log",
         "Hash":  "F88DAA5F2748E7F76217A4B282955DD3548250CBEDE96E0B3C0EEB357AFC1986"
     },
     {
-        "File":  "VESSEL_043_manifest.log",
+        "Path":  "data/VESSEL_043_manifest.log",
         "Hash":  "CB3FC97CCEFEACCDF31E55573C7D553570F391698446619FB049634705CB65C7"
     },
     {
-        "File":  "VESSEL_044_manifest.log",
+        "Path":  "data/VESSEL_044_manifest.log",
         "Hash":  "F0BFA1B483EB307B3EBC6A9F4626542DBD6C4ACA985EB62832D1383E58C411A3"
     },
     {
-        "File":  "VESSEL_045_manifest.log",
+        "Path":  "data/VESSEL_045_manifest.log",
         "Hash":  "AA51E4E8CCFA991EC4055C643C1A4DD497F670E117458C177230B22E32CDC809"
     },
     {
-        "File":  "VESSEL_046_manifest.log",
+        "Path":  "data/VESSEL_046_manifest.log",
         "Hash":  "0DB96F6C5C7330FFF1A71CD1C9E6B660726021A83AEF8CFC0743562AAB3EB365"
     },
     {
-        "File":  "VESSEL_047_manifest.log",
+        "Path":  "data/VESSEL_047_manifest.log",
         "Hash":  "77D3F66449853F821C5B25BF60E718232C9A4FCEDDB3DFD612B86589023C6502"
     },
     {
-        "File":  "VESSEL_048_manifest.log",
+        "Path":  "data/VESSEL_048_manifest.log",
         "Hash":  "17A1D78FC1CF506A592E2F37A9E4AB9911A404C412285457DCE386926CBFB8A3"
     },
     {
-        "File":  "VESSEL_049_manifest.log",
+        "Path":  "data/VESSEL_049_manifest.log",
         "Hash":  "625852D21D9B121765061004CBEEC33DF8E8238E745E866DCC1409F1CB7E4F8E"
     },
     {
-        "File":  "VESSEL_050_manifest.log",
+        "Path":  "data/VESSEL_050_manifest.log",
         "Hash":  "0BE26F9DBCBF7DE9A5586C2724E23808197C1666D07FAB570E5E6C5B19ECFFB3"
     },
     {
-        "File":  "VESSEL_051_manifest.log",
+        "Path":  "data/VESSEL_051_manifest.log",
         "Hash":  "C836CF60CD30C2DD6B090B9D5C86F1E4D209C4339540FAAE6E90516862739B72"
     },
     {
-        "File":  "VESSEL_052_manifest.log",
+        "Path":  "data/VESSEL_052_manifest.log",
         "Hash":  "0089C154274A6749FFC3AD991A945201BFBDFFF4FC32D71D043E78D64A4864E4"
     },
     {
-        "File":  "VESSEL_053_manifest.log",
+        "Path":  "data/VESSEL_053_manifest.log",
         "Hash":  "DA3C8FA071C13BBE6E288D31BFB2908BEA56D020FE5F5A302F6E8D6B2A9F863B"
     },
     {
-        "File":  "VESSEL_054_manifest.log",
+        "Path":  "data/VESSEL_054_manifest.log",
         "Hash":  "934A0E0AF1E6CEEDE396CCF48D592B9ADECA421C18B4A7509EDB0C238F38CAAB"
     },
     {
-        "File":  "VESSEL_055_manifest.log",
+        "Path":  "data/VESSEL_055_manifest.log",
         "Hash":  "67A0B86FB95491CC586574786A5B61016C445C7C2B5EE92CEB21D47735DBD795"
     },
     {
-        "File":  "VESSEL_056_manifest.log",
+        "Path":  "data/VESSEL_056_manifest.log",
         "Hash":  "7517F2CAC14AC24647824E784ACAF21F869912B7CD78C0ACE7B5F0475BCA0ABC"
     },
     {
-        "File":  "VESSEL_057_manifest.log",
+        "Path":  "data/VESSEL_057_manifest.log",
         "Hash":  "61C7C6DEA3B8CA90EEF59216BB828637DB817041518FEE61B75132116C8F9DC2"
     },
     {
-        "File":  "VESSEL_058_manifest.log",
+        "Path":  "data/VESSEL_058_manifest.log",
         "Hash":  "5C46B92A6D6449BDF00C0096DEF8B909D4DB2ED16FEE2DAC863E03EE9B805B81"
     },
     {
-        "File":  "VESSEL_059_manifest.log",
+        "Path":  "data/VESSEL_059_manifest.log",
         "Hash":  "FE23097FC2D5CDA7B6051F938AB62C8B4EFDBF74D2C22D96340FCE781840AB5B"
     },
     {
-        "File":  "VESSEL_060_manifest.log",
+        "Path":  "data/VESSEL_060_manifest.log",
         "Hash":  "B9A7944C03810261EFC0DB2B70EB2AAEAA55C243266F83CE02FF85826884B600"
     },
     {
-        "File":  "VESSEL_061_manifest.log",
+        "Path":  "data/VESSEL_061_manifest.log",
         "Hash":  "61099A5EC1088E8ED9DEBE673928F38A9ACED4F9333855C9BD9656C53DC2B884"
     },
     {
-        "File":  "VESSEL_062_manifest.log",
+        "Path":  "data/VESSEL_062_manifest.log",
         "Hash":  "B6DBE3D5ED495B23BDB24E5629AF03FA1B2FDACD07962795C499CBB1CAD816F9"
     },
     {
-        "File":  "VESSEL_063_manifest.log",
+        "Path":  "data/VESSEL_063_manifest.log",
         "Hash":  "182389A218C7E682CB6D184484DAC845D574479EDD77F0F4EC7C3192B306B764"
     },
     {
-        "File":  "VESSEL_064_manifest.log",
+        "Path":  "data/VESSEL_064_manifest.log",
         "Hash":  "500FED1F33DF6CC06782D6FFE7374DEC0DC582E6D64F6839ADAFD05AB9BF2401"
     },
     {
-        "File":  "VESSEL_065_manifest.log",
+        "Path":  "data/VESSEL_065_manifest.log",
         "Hash":  "4AC9110D45CA68BB5057DF06F550E0A7CF1D4CA675CE05863407C6BD2A8BECA5"
     },
     {
-        "File":  "VESSEL_066_manifest.log",
+        "Path":  "data/VESSEL_066_manifest.log",
         "Hash":  "A814171C9236FF1B55966F830BC286F8F39FFE7BD18AA4558462B9C9EF7C9D71"
     },
     {
-        "File":  "VESSEL_067_manifest.log",
+        "Path":  "data/VESSEL_067_manifest.log",
         "Hash":  "5191F7AD73C3F69849FB77272C317D8D3BF692946A74B03F39934986155E824F"
     },
     {
-        "File":  "VESSEL_068_manifest.log",
+        "Path":  "data/VESSEL_068_manifest.log",
         "Hash":  "537D8ED6F641B1AEBBD9D8FD18552E3024F6293D5C985C3F6328073A4BC72186"
     },
     {
-        "File":  "VESSEL_069_manifest.log",
+        "Path":  "data/VESSEL_069_manifest.log",
         "Hash":  "03512560754CB758C1DAB62FBECABF5C6F53970551D1E197487C18EE94B38E55"
     },
     {
-        "File":  "VESSEL_070_manifest.log",
+        "Path":  "data/VESSEL_070_manifest.log",
         "Hash":  "934163EEC457E2233CA3A75C4BAC0E4120C90D0F5EF3BDB6CE53718844B2FA09"
     },
     {
-        "File":  "VESSEL_071_manifest.log",
+        "Path":  "data/VESSEL_071_manifest.log",
         "Hash":  "B229C93A5589C014535EA1CD274AACA61A8F0BEE5B2CACDEEF541C3910954ED2"
     },
     {
-        "File":  "VESSEL_072_manifest.log",
+        "Path":  "data/VESSEL_072_manifest.log",
         "Hash":  "94FD2CED5DA2EDE1F1D32C4876805BBE1C0F4D33D0D683228E27911570853A6F"
     },
     {
-        "File":  "VESSEL_073_manifest.log",
+        "Path":  "data/VESSEL_073_manifest.log",
         "Hash":  "96986E8C0FAD105E17DC70FBE032EA825A192A05B0682C3AB6909D21FC89E9BD"
     },
     {
-        "File":  "VESSEL_074_manifest.log",
+        "Path":  "data/VESSEL_074_manifest.log",
         "Hash":  "2EC8EBC7CC28C72BB655730120E2DAA7900D5C426485544AC4886AA8D28C0C1B"
     },
     {
-        "File":  "VESSEL_075_manifest.log",
+        "Path":  "data/VESSEL_075_manifest.log",
         "Hash":  "DED04309D42D933DFC7B91391FB7DCB425FD589D0ACA21ADD3E774A293F85D66"
     },
     {
-        "File":  "VESSEL_076_manifest.log",
+        "Path":  "data/VESSEL_076_manifest.log",
         "Hash":  "384323B2BE8C967E91DD2BE3B1E006841530E85EF738FBBF6C736517A2DBE1F0"
     },
     {
-        "File":  "VESSEL_077_manifest.log",
+        "Path":  "data/VESSEL_077_manifest.log",
         "Hash":  "FA66D32E9C4E29179EE09540270ED8DBB786E870A20EC31116A8A91D56B3A656"
     },
     {
-        "File":  "VESSEL_078_manifest.log",
+        "Path":  "data/VESSEL_078_manifest.log",
         "Hash":  "DD79F835A42923944EC5A72F5DB60F2CD5DAAA2E8E22D909B7BFBAB13B6595D0"
     },
     {
-        "File":  "VESSEL_079_manifest.log",
+        "Path":  "data/VESSEL_079_manifest.log",
         "Hash":  "1AB63BDCC30B4EAD374304261CAC379A0BDC633A2E36455D6776F9202F9A8B1F"
     },
     {
-        "File":  "VESSEL_080_manifest.log",
+        "Path":  "data/VESSEL_080_manifest.log",
         "Hash":  "83F691B27BA9FDD4664EC9739BDF03170908C9198F2F647D2B1623CAA189F0D2"
     },
     {
-        "File":  "VESSEL_081_manifest.log",
+        "Path":  "data/VESSEL_081_manifest.log",
         "Hash":  "766C1D2F89672DD862B24BA0CD7D6C1481F645143FBA5763F9AD5E1BF5AA1764"
     },
     {
-        "File":  "VESSEL_082_manifest.log",
+        "Path":  "data/VESSEL_082_manifest.log",
         "Hash":  "161164D2B4DA840B87F93DA333018D5A29806ABEDC4AA0B3DD5CA7B0EF23AD43"
     },
     {
-        "File":  "VESSEL_083_manifest.log",
+        "Path":  "data/VESSEL_083_manifest.log",
         "Hash":  "ECE009F5292FF53F8FCDCE5416E21FC9A5535451613E37F075D10F92707CB4D7"
     },
     {
-        "File":  "VESSEL_084_manifest.log",
+        "Path":  "data/VESSEL_084_manifest.log",
         "Hash":  "482484EF2CBF2EB444B93DB882E6A6274A9325A310E85C1B57F2537EB857FBB4"
     },
     {
-        "File":  "VESSEL_085_manifest.log",
+        "Path":  "data/VESSEL_085_manifest.log",
         "Hash":  "B9DD092CC68C2E9A1B977C3D316EFFEBE364F6DC69D2DA2E89D9AB74710B0242"
     },
     {
-        "File":  "VESSEL_086_manifest.log",
+        "Path":  "data/VESSEL_086_manifest.log",
         "Hash":  "4DDCB2271E6237F3CD10D44EABF680A5BBBCD8827D901E9B6845BE669F0A83DF"
     },
     {
-        "File":  "VESSEL_087_manifest.log",
+        "Path":  "data/VESSEL_087_manifest.log",
         "Hash":  "2402F38A324160D583BE5CA98B9BA0495F9280182306B786DA01378B2DAB87D3"
     },
     {
-        "File":  "VESSEL_088_manifest.log",
+        "Path":  "data/VESSEL_088_manifest.log",
         "Hash":  "A0A8ECCB2E00F298BDB84C3043F78630562FAD1CCC857FEDF703351541B80681"
     },
     {
-        "File":  "VESSEL_089_manifest.log",
+        "Path":  "data/VESSEL_089_manifest.log",
         "Hash":  "B2CEE153CB6D01F15BBFCCBFEA07F659BB25FBA4B5DF5A8CEA69D741F2E34345"
     },
     {
-        "File":  "VESSEL_090_manifest.log",
+        "Path":  "data/VESSEL_090_manifest.log",
         "Hash":  "4BE0ADDDA3567A0094DAACE39725184F3052AE5A25F5A71B462431592B21CDFA"
     },
     {
-        "File":  "VESSEL_091_manifest.log",
+        "Path":  "data/VESSEL_091_manifest.log",
         "Hash":  "B4DD01D653FB1B4E89C11A36D418317C34C75112BB44F56EA94FD87249C5A3A7"
     },
     {
-        "File":  "VESSEL_092_manifest.log",
+        "Path":  "data/VESSEL_092_manifest.log",
         "Hash":  "046DAF75CEBF6F6E0D86A809450B681C707610478EA995F72EA9F922D1EB4720"
     },
     {
-        "File":  "VESSEL_093_manifest.log",
+        "Path":  "data/VESSEL_093_manifest.log",
         "Hash":  "9E904A9AFEAF789D899D5D193DF0D064298383FFE11EB9955EAF92565462E484"
     },
     {
-        "File":  "VESSEL_094_manifest.log",
+        "Path":  "data/VESSEL_094_manifest.log",
         "Hash":  "DB9168E557AB4171AC488418412B779BEF751AE87CA09F9C375DF7FEE3F5216A"
     },
     {
-        "File":  "VESSEL_095_manifest.log",
+        "Path":  "data/VESSEL_095_manifest.log",
         "Hash":  "D8531859B9AF53ECE0C172E5E9026C845204B83F50FE17F1319D15F34D9EE396"
     },
     {
-        "File":  "VESSEL_096_manifest.log",
+        "Path":  "data/VESSEL_096_manifest.log",
         "Hash":  "68B1C9B9E383F11D31890DCDF31AA418C18EDC29AB0136BB1F754BC40CB27118"
     },
     {
-        "File":  "VESSEL_097_manifest.log",
+        "Path":  "data/VESSEL_097_manifest.log",
         "Hash":  "48EC27E518736A8449D50B7C586A72243A1A99D44F11FBC1B5B7CBA0123EEC59"
     },
     {
-        "File":  "VESSEL_098_manifest.log",
+        "Path":  "data/VESSEL_098_manifest.log",
         "Hash":  "205911BF246015650585C027318ABD688D42E072C4F3D0BE9549307C469D4BFA"
     },
     {
-        "File":  "VESSEL_099_manifest.log",
+        "Path":  "data/VESSEL_099_manifest.log",
         "Hash":  "C4B92CAB5BAD40C23EB138306269F6A36C96DC3E1E2375D7436A5DEDE73FFD76"
     },
     {
-        "File":  "VESSEL_100_manifest.log",
+        "Path":  "data/VESSEL_100_manifest.log",
         "Hash":  "08BA4D0BFD94D9E73C718B34D8D22EE894D7BA1ED1BF1BF7352B0BB59379FDDD"
     },
     {
-        "File":  "VESSEL_101_manifest.log",
+        "Path":  "data/VESSEL_101_manifest.log",
         "Hash":  "4449AB47E18F337E7DD7A9CD3D18D0D15491E57A49895568699F81933872AED1"
     },
     {
-        "File":  "VESSEL_102_manifest.log",
+        "Path":  "data/VESSEL_102_manifest.log",
         "Hash":  "F093E2E0E448E28F036E83F621CF84C269738F873B10A92CD89320E03097076D"
     },
     {
-        "File":  "VESSEL_103_manifest.log",
+        "Path":  "data/VESSEL_103_manifest.log",
         "Hash":  "C70802A36BDC68E39973AB5391CDAF84B06AEC6C306DCB91253C8E0D41E9E973"
     },
     {
-        "File":  "VESSEL_104_manifest.log",
+        "Path":  "data/VESSEL_104_manifest.log",
         "Hash":  "6208E957E04B7348214A9C67BF5D8AECEA8A6B4B980FE95122D6D50F1D80DB42"
     },
     {
-        "File":  "VESSEL_105_manifest.log",
+        "Path":  "data/VESSEL_105_manifest.log",
         "Hash":  "F2797DFF831761CA73F8B481DD52934A24BB22FEF367DA7FDCAD7213FA9A03C2"
     },
     {
-        "File":  "VESSEL_106_manifest.log",
+        "Path":  "data/VESSEL_106_manifest.log",
         "Hash":  "E7671E1A98456BDE20FD332EFFF62B357821FBF9356D40D67ABB4F7718FD54A1"
     },
     {
-        "File":  "VESSEL_107_manifest.log",
+        "Path":  "data/VESSEL_107_manifest.log",
         "Hash":  "C6C3A3CF2ECA961F91249DFE11C511970ADB1E6D65119A3A9ACFEFB8E69FAC96"
     },
     {
-        "File":  "VESSEL_108_manifest.log",
+        "Path":  "data/VESSEL_108_manifest.log",
         "Hash":  "8B49ED8C8CCD33316C6218D6BE47B6424B0919EC15E54BB9E3F02B235B112D75"
     },
     {
-        "File":  "VESSEL_109_manifest.log",
+        "Path":  "data/VESSEL_109_manifest.log",
         "Hash":  "4BC308301E3609BFC842B6538F3B45956CB4841BFDE5DA15821235A7BCBB2E9A"
     },
     {
-        "File":  "VESSEL_110_manifest.log",
+        "Path":  "data/VESSEL_110_manifest.log",
         "Hash":  "D1DC8E2B8ABEB1CBDD427C200D736B56A822ED243EC2C0BE9B53590B3D4DD849"
     },
     {
-        "File":  "VESSEL_111_manifest.log",
+        "Path":  "data/VESSEL_111_manifest.log",
         "Hash":  "16458504CAFE28E101383810724DB6905729815BCC5DC45C98FB1E3B9F3D3C5B"
     },
     {
-        "File":  "VESSEL_112_manifest.log",
+        "Path":  "data/VESSEL_112_manifest.log",
         "Hash":  "9D0514079205B8B6B87DDC2DD8DB09948009F9FD0AA758CC96DA0C771514D4C0"
     },
     {
-        "File":  "VESSEL_113_manifest.log",
+        "Path":  "data/VESSEL_113_manifest.log",
         "Hash":  "E765F5039060314B50E83E3016CA404AA9160E587ABC671A5F73940407423F3D"
     },
     {
-        "File":  "VESSEL_114_manifest.log",
+        "Path":  "data/VESSEL_114_manifest.log",
         "Hash":  "A2C80D506B9A4B211E25E81BE2526FB1191AB16A3C5B54F0409ABD377A431AF4"
     },
     {
-        "File":  "VESSEL_115_manifest.log",
+        "Path":  "data/VESSEL_115_manifest.log",
         "Hash":  "EED222904C7EF4A9A94CF241FB3A36E39B554FD0320E97215DD83B979D642F9A"
     },
     {
-        "File":  "VESSEL_116_manifest.log",
+        "Path":  "data/VESSEL_116_manifest.log",
         "Hash":  "CC81FD7833A844EB2AED767DAEDE107E0D3B9E45D34D983B7CB6C0157A42F215"
     },
     {
-        "File":  "VESSEL_117_manifest.log",
+        "Path":  "data/VESSEL_117_manifest.log",
         "Hash":  "8612CBF889376B9BDA3723CE5104CA81247971605E690659291EDC99341766E3"
     },
     {
-        "File":  "VESSEL_118_manifest.log",
+        "Path":  "data/VESSEL_118_manifest.log",
         "Hash":  "0DAA01EC15768DE01595C507DB61240D5BFAFEBE5FAE33B7EA7D8182757F61CD"
     },
     {
-        "File":  "VESSEL_119_manifest.log",
+        "Path":  "data/VESSEL_119_manifest.log",
         "Hash":  "156983E7DB470B2F6E87CEB5F3C62F29446BF38F8F596949C9EF17078FE36F8C"
     },
     {
-        "File":  "VESSEL_120_manifest.log",
+        "Path":  "data/VESSEL_120_manifest.log",
         "Hash":  "3B982BD85B5F048449C33F386CE8C5F0477D3F42137880A4DF4E59D34C063C7C"
     },
     {
-        "File":  "VESSEL_121_manifest.log",
+        "Path":  "data/VESSEL_121_manifest.log",
         "Hash":  "8AD4E87EAE7AEF32D262F7E14738F6F9E94DFF12BE6BFE9C604DD30FA7EBA68D"
     },
     {
-        "File":  "VESSEL_122_manifest.log",
+        "Path":  "data/VESSEL_122_manifest.log",
         "Hash":  "01DFAEE606D291E7CBBE3F9E4C3C6981B6B35778E12BC19F850189ADE7D1CD13"
     },
     {
-        "File":  "VESSEL_123_manifest.log",
+        "Path":  "data/VESSEL_123_manifest.log",
         "Hash":  "34AC96FCE571933D452A030EFA7F2F56FE8B2E8980AB828C63F22E4C6FAE1F6C"
     },
     {
-        "File":  "VESSEL_124_manifest.log",
+        "Path":  "data/VESSEL_124_manifest.log",
         "Hash":  "1A8EC71168DF6227678008EEAC0B97FEEBF20102F2D8E382DFCDE974DE440790"
     },
     {
-        "File":  "VESSEL_125_manifest.log",
+        "Path":  "data/VESSEL_125_manifest.log",
         "Hash":  "47AD7BA257DA088916E14B18CE8E2AF6B90D84F3615510922968C00027BC623A"
     },
     {
-        "File":  "VESSEL_126_manifest.log",
+        "Path":  "data/VESSEL_126_manifest.log",
         "Hash":  "FADA3E23BFE51AEE484AB70F0356C99269ADD7CAA2E545173298B542DB968856"
     },
     {
-        "File":  "VESSEL_127_manifest.log",
+        "Path":  "data/VESSEL_127_manifest.log",
         "Hash":  "CB96C060BB0CA6A38A58686D803FFDE1A6E2034F1255FCF38B3CDD32B0C5A579"
     },
     {
-        "File":  "VESSEL_128_manifest.log",
+        "Path":  "data/VESSEL_128_manifest.log",
         "Hash":  "9EC0A9E129312B40212AC8E59673BD8DCFE0331E39777007B31F9A2F6207345B"
     },
     {
-        "File":  "VESSEL_129_manifest.log",
+        "Path":  "data/VESSEL_129_manifest.log",
         "Hash":  "7C2C9FA5555C001BC55E3E756C3E2E5EA14537392C18FB12D4E2A9125E09185C"
     },
     {
-        "File":  "VESSEL_130_manifest.log",
+        "Path":  "data/VESSEL_130_manifest.log",
         "Hash":  "74B98A9BB99DE3D2B4FEB58630BDD79976900DD9A76DFA4D6B3A7D04D40E56F7"
     },
     {
-        "File":  "VESSEL_131_manifest.log",
+        "Path":  "data/VESSEL_131_manifest.log",
         "Hash":  "29F99729965F963DA7A8FAC47FCF9E6A7E601A74CA9F1AFF10F43B9D0DC9846D"
     },
     {
-        "File":  "VESSEL_132_manifest.log",
+        "Path":  "data/VESSEL_132_manifest.log",
         "Hash":  "6C2F1045354C24060ABF19624A9705DBE11536C47D95A29E9BF0131B6FF90BD5"
     },
     {
-        "File":  "VESSEL_133_manifest.log",
+        "Path":  "data/VESSEL_133_manifest.log",
         "Hash":  "300ED281DF8A9DF3CEAA7438FB7EF75B926BCBB691418B6BB04CE310E73F5AE0"
     },
     {
-        "File":  "VESSEL_134_manifest.log",
+        "Path":  "data/VESSEL_134_manifest.log",
         "Hash":  "6C55F33AFC9A639FD3443B06ADACA57DC6284D9413E13DB5CE098C6000BCD721"
     },
     {
-        "File":  "VESSEL_135_manifest.log",
+        "Path":  "data/VESSEL_135_manifest.log",
         "Hash":  "7C2BA99D1A1BE88CAF5EED0DB091EBDB670999E21F5216BD1EF3D3A0872DF0B4"
     },
     {
-        "File":  "VESSEL_136_manifest.log",
+        "Path":  "data/VESSEL_136_manifest.log",
         "Hash":  "5C15E677AF09E014FDE2179E94A8BCCCA51E68B7552BA0B49F3B4C088A785536"
     },
     {
-        "File":  "VESSEL_137_manifest.log",
+        "Path":  "data/VESSEL_137_manifest.log",
         "Hash":  "11431DEA031D43BCE72F1BAC2AF7F02E91871E7AB968D474D7F485D0DABB52DB"
     },
     {
-        "File":  "VESSEL_138_manifest.log",
+        "Path":  "data/VESSEL_138_manifest.log",
         "Hash":  "B9B1979E8384AD9F36E34A33DCC479C3513EF32FC6C9BA014A6E977C2B7A2ACF"
     },
     {
-        "File":  "VESSEL_139_manifest.log",
+        "Path":  "data/VESSEL_139_manifest.log",
         "Hash":  "68E45C71FF7289C27B693EECDB9BA42471615B9657FFECC826ABEBF7B78D19C5"
     },
     {
-        "File":  "VESSEL_140_manifest.log",
+        "Path":  "data/VESSEL_140_manifest.log",
         "Hash":  "E168C6CA1378DA79CAD8E867A6E864CBF2DE5C176ED65418A072421A6075A9E8"
     },
     {
-        "File":  "VESSEL_141_manifest.log",
+        "Path":  "data/VESSEL_141_manifest.log",
         "Hash":  "7D00D5CDD32A4C86C55AE00738FFB9B1DAEA7D1CDB632A4331A0CF9E450CC1F0"
     },
     {
-        "File":  "VESSEL_142_manifest.log",
+        "Path":  "data/VESSEL_142_manifest.log",
         "Hash":  "57F4EAB4BAFDBD0E20AAF21E873563B6EC23A5DEDD8EA646E9281F26478D9090"
     },
     {
-        "File":  "VESSEL_143_manifest.log",
+        "Path":  "data/VESSEL_143_manifest.log",
         "Hash":  "1A0AE7DC3743E2A21B99C944DD5C63FF239E74D677EE431DC05CC3FB43E56196"
     },
     {
-        "File":  "VESSEL_144_manifest.log",
+        "Path":  "data/VESSEL_144_manifest.log",
         "Hash":  "34819C42677195341D432E0B654C11A27F4AC03A112A46C9468B53FE9A7D2A2C"
     },
     {
-        "File":  "VESSEL_145_manifest.log",
+        "Path":  "data/VESSEL_145_manifest.log",
         "Hash":  "994FD1C9862A1AFA3EC4127181BFD5B707588DB94B8A36AADE44277DD6B7DBD7"
     },
     {
-        "File":  "VESSEL_146_manifest.log",
+        "Path":  "data/VESSEL_146_manifest.log",
         "Hash":  "68EF0E1B0BA994488E93C7206B9D720F60BECDC39E8D99879E0F3210C72E6405"
     },
     {
-        "File":  "VESSEL_147_manifest.log",
+        "Path":  "data/VESSEL_147_manifest.log",
         "Hash":  "5FE190889F0E2C9CEBBC2716A185CD1013FAE9D3CF25930AAA0A85A4DBCC8219"
     },
     {
-        "File":  "VESSEL_148_manifest.log",
+        "Path":  "data/VESSEL_148_manifest.log",
         "Hash":  "2E3D6358F44074D8DC525F0F199E24E09617D31BE17D23C485299E83D9ABEEE4"
     },
     {
-        "File":  "VESSEL_149_manifest.log",
+        "Path":  "data/VESSEL_149_manifest.log",
         "Hash":  "D0D44FE06F5AA6E82BF26279CAA6E355E36723B379972E1916E1CF09BBA9D6FE"
     },
     {
-        "File":  "VESSEL_150_manifest.log",
+        "Path":  "data/VESSEL_150_manifest.log",
         "Hash":  "961C568A7B6391BD8E8FFD65F3DAE01660CBFF233B148E013B72B4C1AC57D032"
     }
 ]

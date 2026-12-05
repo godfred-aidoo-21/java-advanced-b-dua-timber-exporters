@@ -1,0 +1,59 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------< com.amalitech.training:dua-timber-exporters >-------------
+[INFO] Building dua-timber-exporters 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 24766 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ dua-timber-exporters ---
+[INFO] skip non existing resourceDirectory C:\Users\GodfredAidoo\Documents\Labs\1793642674019-a7e464fb\java-advanced-b-dua-timber-exporters\target\maven-failure-control-20261205223635961\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ dua-timber-exporters ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ dua-timber-exporters ---
+[INFO] skip non existing resourceDirectory C:\Users\GodfredAidoo\Documents\Labs\1793642674019-a7e464fb\java-advanced-b-dua-timber-exporters\target\maven-failure-control-20261205223635961\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ dua-timber-exporters ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.6.0:test (default-test) @ dua-timber-exporters ---
+[INFO] 
+[INFO] --- exec:3.7.0:exec (regression-checks) @ dua-timber-exporters ---
+[INFO] Loaded 50 auto-discovered prefixes for remote repository ow2-snapshot (prefixes-ow2-snapshot.txt)
+PASS: immutable result snapshots
+PASS: surrounding field whitespace is accepted
+PASS: completed failure is reported before timeout
+PASS: worker error without a message has useful context
+PASS: harness restores its handler on success and failure
+PASS: both legal limits and exact warning text
+PASS: invalid input identifies file, line and reason
+PASS: reader opening and closing counts
+PASS: shared vessels, duplicates, report and repeated calls
+PASS: failed tasks publish no partial report and can be retried
+PASS: timeouts and interruption release workers and readers
+PASS: missing data directory fails cleanly
+PASS: new consignment requires a rule at compile time
+FAIL: every sample vessel and warning on 1, 8, 16 and 32 workers -- wrong sample totals
+PASS: per-manifest weight overflow is rejected
+PASS: cross-file vessel overflow is rejected
+PASS: grand-total overflow is rejected
+Results:Exception in thread  "main" 1java.lang.Ass6e passed, 1 failrtionError: Regressieon checks failed
+	at com.amalitecd.
+h.training.duatimber.TallyChecks.main(TallyChecks.java:89)
+[ERROR] Command execution failed: Process exited with an error: 1 (Exit value: 1)
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.540 s
+[INFO] Finished at: 2026-12-05T22:40:16Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.codehaus.mojo:exec-maven-plugin:3.7.0:exec (regression-checks) on project dua-timber-exporters: Command execution failed. Process exited with an error: 1 (Exit value: 1) -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

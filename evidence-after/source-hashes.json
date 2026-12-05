@@ -1,34 +1,50 @@
 ﻿[
     {
-        "File":  "BatchTally.java",
-        "Hash":  "C5A9B566341610EC8C330DD407EE0A4AFD2F66BFD74E86F4DFB5F0C7D2E30C68"
+        "Path":  "src/main/java/com/amalitech/training/duatimber/BatchTally.java",
+        "Hash":  "6161F9772D7DD778BC195410F964FF0373ACE730CAEFC643D9F34A8CCEE5E6B0"
     },
     {
-        "File":  "ConsignmentType.java",
-        "Hash":  "3A6FFCCAB040972EAE2AE6B4E28DA1C49ED97BFDD188CD567BEB97252527A1E3"
+        "Path":  "src/main/java/com/amalitech/training/duatimber/io/ManifestFiles.java",
+        "Hash":  "13456064A4E51D0D00EC6462F227DAF2197C9BFC7D5FFB2AFE0C01DB520C4C12"
     },
     {
-        "File":  "ManifestFiles.java",
-        "Hash":  "23E34B0CB77578145DE115BE32B81C5AEFF02D8531387B883C7A6CD7C1EC3881"
+        "Path":  "src/main/java/com/amalitech/training/duatimber/io/ManifestReader.java",
+        "Hash":  "DB140CA7DE131CD6467F8DEDE574CA345CD752D97134D3AE311BA15103D11364"
     },
     {
-        "File":  "ManifestRecord.java",
-        "Hash":  "8854891A06EF72740CBCF7FBC412ADDEBCA5E074946A8BA240C619750C1AA510"
+        "Path":  "src/main/java/com/amalitech/training/duatimber/model/ConsignmentType.java",
+        "Hash":  "3DAB7781D66BD661A263F4CA39EF1D9A8E86F3B3694FBC81C05074D4E910095E"
     },
     {
-        "File":  "ManifestTally.java",
-        "Hash":  "6FFB26ED646C6C1AD771152915B0D563518F687A40159BD1300D0228478BFCDF"
+        "Path":  "src/main/java/com/amalitech/training/duatimber/model/ManifestRecord.java",
+        "Hash":  "347EC41085A1C68A2F0E7DD338469856939F12FFAB2943FF22D257478523B359"
     },
     {
-        "File":  "SampleDataGenerator.java",
-        "Hash":  "D87F14B5190544FB84C1A98883B9C1A2318E806263C844FFBD2F10D3FAFC833F"
+        "Path":  "src/main/java/com/amalitech/training/duatimber/model/TallyResult.java",
+        "Hash":  "4A7D4314814BE12A2AC4A1E283D724A228F54C52FE3E30A913538B4E02949FCF"
     },
     {
-        "File":  "StressHarness.java",
-        "Hash":  "98759E2647112AB99BEB10B53C57E629BECEAF078105AFA292C2D29B3E848AF9"
+        "Path":  "src/main/java/com/amalitech/training/duatimber/reporting/ReportFormatter.java",
+        "Hash":  "1619961FC7EB05677555E14F6E7A4E2039BE4EE711595848BDEA65E3992E8A83"
     },
     {
-        "File":  "TallyResult.java",
-        "Hash":  "FD59E5161128C634F46D0A3395EA7124B76F65780A0BB226E8272EB609DC7E2D"
+        "Path":  "src/main/java/com/amalitech/training/duatimber/service/ManifestProcessor.java",
+        "Hash":  "104F6ACD1D3988E869E89C325D2ED5F31E4DDECE6D7DB84DBF65CDE4F0164AF0"
+    },
+    {
+        "Path":  "src/main/java/com/amalitech/training/duatimber/service/ManifestTally.java",
+        "Hash":  "F730D45541195F2029F3EC15EFE32158D4AC517830A1E8EE9749054C092E026E"
+    },
+    {
+        "Path":  "src/main/java/com/amalitech/training/duatimber/tools/ReaderTracker.java",
+        "Hash":  "91B7CE8F8B4E54796140D66F9A62ED5E2E7A6AACC3CDB35BD238E88648BD1EE9"
+    },
+    {
+        "Path":  "src/main/java/com/amalitech/training/duatimber/tools/SampleDataGenerator.java",
+        "Hash":  "8CA21ECC1A8B35A4B2A339D79D6F848BACBADFB8FCB8C97EEBF2029038C9CB09"
+    },
+    {
+        "Path":  "src/main/java/com/amalitech/training/duatimber/tools/StressHarness.java",
+        "Hash":  "69D9558616B32B38C6CED069095A9F4916ACD674021FFEC60A92D7649308E658"
     }
 ]

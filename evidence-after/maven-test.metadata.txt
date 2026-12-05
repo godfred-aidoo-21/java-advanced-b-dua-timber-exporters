@@ -1,0 +1,5 @@
+﻿Command: mvn -B -ntp -Dstyle.color=never test
+Maven exit code: 0
+Result: 17 test groups passed; BUILD SUCCESS.
+The Maven execution launches TallyChecks in a separate Java process during the test phase.
+Exact test source and pom.xml are identified by test-hashes.json and build-hashes.json.

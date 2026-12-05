@@ -1,7 +1,7 @@
-﻿Started UTC: 2026-12-05T21:46:31.8455326+00:00
-Finished UTC: 2026-12-05T21:46:34.8915713+00:00
-Source commit: 053b9ea1482bdd47d863b56868a543ea47bb4110
+﻿Started UTC: 2026-12-05T22:40:18.6852935+00:00
+Finished UTC: 2026-12-05T22:40:22.7465487+00:00
+Production source commit: 0e61591185e0dac9e5fd9aed8a58214adf8a4a87
 Java: C:\Users\GodfredAidoo\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.13.9-hotspot\bin\java.exe
 Working directory: C:\Users\GodfredAidoo\Documents\Labs\1793642674019-a7e464fb\java-advanced-b-dua-timber-exporters
-Arguments: -cp target/stress-after-classes BatchTally stress 200 16
+Arguments: -cp target/classes com.amalitech.training.duatimber.BatchTally stress 200 16
 Java exit code: 0

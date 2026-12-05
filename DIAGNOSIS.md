@@ -68,6 +68,6 @@ The harness checks the grand total and counts, not every vessel total or warning
 
 ## Follow-up after fixes
 
-All 13 regression test groups now pass, including the overflow checks that initially failed. Three repeated 200-run tests with 16 workers, a 200-run single-worker control and 500 runs with 32 workers all passed. Every reader opened in those 1,300 stress runs was closed.
+All 17 regression test groups now pass through Maven, including the overflow checks that initially failed and the later review checks. Three repeated 200-run tests with 16 workers, a 200-run single-worker control and 500 runs with 32 workers all passed. Every reader opened in those 1,300 stress runs was closed.
 
 The original observations above are kept as the baseline. The final design, input-error improvement, limitations and before/after comparison are documented in [README.md](README.md). Raw corrected stress results are in [evidence-after/](evidence-after/).

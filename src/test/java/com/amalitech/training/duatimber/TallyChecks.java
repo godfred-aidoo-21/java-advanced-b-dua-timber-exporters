@@ -2,6 +2,7 @@ package com.amalitech.training.duatimber;
 
 import com.amalitech.training.duatimber.io.ManifestFiles;
 import com.amalitech.training.duatimber.model.TallyResult;
+import com.amalitech.training.duatimber.model.ConsignmentType;
 import com.amalitech.training.duatimber.model.ManifestRecord;
 import com.amalitech.training.duatimber.reporting.ReportFormatter;
 import com.amalitech.training.duatimber.service.ManifestProcessor;
@@ -9,11 +10,18 @@ import com.amalitech.training.duatimber.service.ManifestTally;
 import com.amalitech.training.duatimber.tools.ReaderTracker;
 import com.amalitech.training.duatimber.tools.StressHarness;
 
+import com.sun.source.tree.ClassTree;
+import com.sun.source.tree.VariableTree;
+import com.sun.source.util.JavacTask;
+import com.sun.source.util.Trees;
+
 import java.io.IOException;
+import java.io.FileNotFoundException;
 import java.io.BufferedReader;
 import java.io.InterruptedIOException;
 import java.io.Reader;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -158,7 +166,9 @@ public class TallyChecks {
         try {
             READERS.open(scratch.resolve("missing.log"));
             throw new AssertionError("missing file opened");
-        } catch (IOException expected) {}
+        } catch (FileNotFoundException expected) {
+            require(expected.getMessage().contains("missing.log"), "missing-file error lost its filename");
+        }
         require(READERS.opened() == opened, "failed open counted");
         Path file = scratch.resolve("reader.log");
         Files.writeString(file, "V,C,EXPORT,1\n");
@@ -216,12 +226,31 @@ public class TallyChecks {
     private static void extensionCheck() throws Exception {
         Path directory = Files.createDirectory(scratch.resolve("extension"));
         Path file = directory.resolve("ConsignmentType.java");
-        String source = Files.readString(Path.of("src/main/java/com/amalitech/training/duatimber/model/ConsignmentType.java"));
-        String extended = source.replace("    EXPORT;", "    EXPORT,\n    TRANSHIPMENT;");
-        require(!extended.equals(source), "extension fixture did not add a type");
-        Files.writeString(file, extended);
         var compiler = ToolProvider.getSystemJavaCompiler();
         require(compiler != null, "tests require a JDK");
+        Path sourceFile = Path.of("src/main/java", ConsignmentType.class.getName().replace('.', '/') + ".java");
+        String source = Files.readString(sourceFile);
+        int insertionPoint;
+        try (var manager = compiler.getStandardFileManager(null, null, null)) {
+            JavacTask task = (JavacTask) compiler.getTask(null, manager, null,
+                    List.of("--release", "21", "-proc:none"), null,
+                    manager.getJavaFileObjects(sourceFile.toFile()));
+            var unit = task.parse().iterator().next();
+            ClassTree declaration = (ClassTree) unit.getTypeDecls().stream()
+                    .filter(tree -> tree instanceof ClassTree type
+                            && type.getSimpleName().contentEquals(ConsignmentType.class.getSimpleName()))
+                    .findFirst().orElseThrow();
+            VariableTree firstConstant = (VariableTree) declaration.getMembers().stream()
+                    .filter(tree -> tree instanceof VariableTree variable
+                            && variable.getName().contentEquals(ConsignmentType.values()[0].name()))
+                    .findFirst().orElseThrow();
+            insertionPoint = Math.toIntExact(Trees.instance(task).getSourcePositions()
+                    .getStartPosition(unit, firstConstant));
+        }
+        require(insertionPoint >= 0, "enum constant has no source position");
+        // Extend the actual production enum in a temporary copy; layout does not matter.
+        Files.writeString(file, source.substring(0, insertionPoint) + "TRANSHIPMENT,\n"
+                + source.substring(insertionPoint));
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
         try (var manager = compiler.getStandardFileManager(diagnostics, null, null)) {
             boolean success = compiler.getTask(null, manager, diagnostics,
@@ -242,7 +271,11 @@ public class TallyChecks {
         try {
             var result = PROCESSOR.processFile(file);
             throw new AssertionError("overflow accepted as " + result.totals().get("V") + " kg");
-        } catch (ArithmeticException | IOException expected) {}
+        } catch (IOException expected) {
+            require(expected.getMessage().contains(file.toString()) && expected.getMessage().contains("line 2")
+                    && expected.getMessage().contains("vessel weight exceeds the supported range")
+                    && expected.getCause() instanceof ArithmeticException, "wrong per-manifest overflow error");
+        }
         balanced();
     }
 
@@ -269,10 +302,13 @@ public class TallyChecks {
         if (mode.equals("missing")) {
             var job = new ManifestTally(PROCESSOR);
             try { job.tally(4); throw new AssertionError("missing directory accepted"); }
-            catch (IOException expected) {}
+            catch (NoSuchFileException expected) {
+                require(expected.getFile().equals(ManifestFiles.DATA.toString()), "wrong missing-directory error");
+            }
             empty(job);
             return;
         }
+        require(!Files.exists(Path.of("data")), "child fixture must start in a fresh directory");
         Files.createDirectory(Path.of("data"));
         Path first = Path.of("data/a.log");
         Path second = Path.of("data/b.log");
@@ -368,7 +404,10 @@ public class TallyChecks {
             try {
                 long grand = job.tally(4);
                 throw new AssertionError("overflow accepted as " + grand + " kg");
-            } catch (ArithmeticException | IOException expected) {}
+            } catch (IOException expected) {
+                require(expected.getMessage().equals("combined weight exceeds the supported range")
+                        && expected.getCause() instanceof ArithmeticException, "wrong combined overflow error");
+            }
             empty(job);
             return;
         }
