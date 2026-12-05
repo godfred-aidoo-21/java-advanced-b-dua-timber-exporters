@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -19,7 +20,7 @@ final class ManifestTally {
     final List<String> warnings = new ArrayList<>();     // one flag per overweight container
 
     // Each file task owns its collections and returns a completed snapshot.
-    static TallyResult processFile(Path f) {
+    static TallyResult processFile(Path f) throws IOException {
         Map<String, Long> fileTotals = new LinkedHashMap<>();
         long fileOverweight = 0;
         List<String> fileWarnings = new ArrayList<>();
@@ -48,7 +49,7 @@ final class ManifestTally {
                 }
             }
         } catch (IOException e) {
-            System.out.println("could not read " + f + ": " + e.getMessage());
+            throw new IOException("could not read " + f + ": " + e.getMessage(), e);
         }
         return new TallyResult(fileTotals, fileOverweight, fileWarnings);
     }
@@ -76,14 +77,24 @@ final class ManifestTally {
         totals.clear(); overweightContainers = 0; warnings.clear();
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         List<Future<TallyResult>> results = new ArrayList<>();
-        for (Path f : ManifestFiles.listData()) {
+        List<Path> files = ManifestFiles.listData();
+        for (Path f : files) {
             results.add(pool.submit(() -> processFile(f)));
         }
         pool.shutdown();
         pool.awaitTermination(1, TimeUnit.MINUTES);
-        // Read futures in manifest order; workers never touch the combined fields.
-        for (Future<TallyResult> result : results) {
-            combineResult(result.get());
+        // Collect every successful result before changing the combined totals.
+        List<TallyResult> completed = new ArrayList<>();
+        for (int i = 0; i < results.size(); i++) {
+            try {
+                completed.add(results.get(i).get());
+            } catch (ExecutionException e) {
+                throw new IOException("manifest failed: " + files.get(i) + ": "
+                        + e.getCause().getMessage(), e.getCause());
+            }
+        }
+        for (TallyResult result : completed) {
+            combineResult(result);
         }
         long grand = 0;
         for (long v : totals.values()) grand += v;
