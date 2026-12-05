@@ -1,0 +1,7 @@
+Time: 12/05/2026 16:42:57 +00:00
+Compiler: C:\Users\GodfredAidoo\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.13.9-hotspot\bin\javac.exe
+Compile arguments: --release 21 -g -d target/diagnosis-classes src/main/java/BatchTally.java
+Java: C:\Users\GodfredAidoo\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.13.9-hotspot\bin\java.exe
+Run arguments: -cp target/diagnosis-classes BatchTally stress 200 1
+Java exit code: 0
+Source SHA256: F367F389184AF503E8251D17196DBD289D28AEE0E49A879D5927202A39DA7DB3
