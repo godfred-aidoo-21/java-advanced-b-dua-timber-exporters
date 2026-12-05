@@ -1,0 +1,34 @@
+﻿[
+    {
+        "File":  "BatchTally.java",
+        "Hash":  "C5A9B566341610EC8C330DD407EE0A4AFD2F66BFD74E86F4DFB5F0C7D2E30C68"
+    },
+    {
+        "File":  "ConsignmentType.java",
+        "Hash":  "3A6FFCCAB040972EAE2AE6B4E28DA1C49ED97BFDD188CD567BEB97252527A1E3"
+    },
+    {
+        "File":  "ManifestFiles.java",
+        "Hash":  "23E34B0CB77578145DE115BE32B81C5AEFF02D8531387B883C7A6CD7C1EC3881"
+    },
+    {
+        "File":  "ManifestRecord.java",
+        "Hash":  "8854891A06EF72740CBCF7FBC412ADDEBCA5E074946A8BA240C619750C1AA510"
+    },
+    {
+        "File":  "ManifestTally.java",
+        "Hash":  "6FFB26ED646C6C1AD771152915B0D563518F687A40159BD1300D0228478BFCDF"
+    },
+    {
+        "File":  "SampleDataGenerator.java",
+        "Hash":  "D87F14B5190544FB84C1A98883B9C1A2318E806263C844FFBD2F10D3FAFC833F"
+    },
+    {
+        "File":  "StressHarness.java",
+        "Hash":  "98759E2647112AB99BEB10B53C57E629BECEAF078105AFA292C2D29B3E848AF9"
+    },
+    {
+        "File":  "TallyResult.java",
+        "Hash":  "FD59E5161128C634F46D0A3395EA7124B76F65780A0BB226E8272EB609DC7E2D"
+    }
+]
