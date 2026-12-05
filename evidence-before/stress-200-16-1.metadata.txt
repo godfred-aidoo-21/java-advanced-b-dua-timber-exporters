@@ -1,0 +1,7 @@
+Started: 12/05/2026 13:07:43 +00:00
+Finished: 12/05/2026 13:07:46 +00:00
+Java: C:\Users\GodfredAidoo\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.13.9-hotspot\bin\java.exe
+Working directory: C:\Users\GodfredAidoo\Documents\Labs\1793642674019-a7e464fb\java-advanced-b-dua-timber-exporters
+Arguments: -cp target/classes BatchTally stress 200 16
+Java exit code: 0
+Used existing compiled classes; no source changes or recompilation.
