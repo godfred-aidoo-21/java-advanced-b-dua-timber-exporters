@@ -37,22 +37,14 @@ final class ManifestTally {
                 String[] p = line.split(",");
                 String key = p[0];
                 String id = p[1];
-                String type = p[2];
+                ConsignmentType type = ConsignmentType.valueOf(p[2]);
                 long value = Long.parseLong(p[3]);
-                if (type.equals("DOMESTIC")) {
-                    fileTotals.put(key, fileTotals.getOrDefault(key, 0L) + value);
-                    if (value > 28000) {
-                        fileOverweight++;
-                        addWarning(fileWarnings, "Overweight: " + id + " on " + key + ", " + value
-                                + " kg (domestic limit 28000)");
-                    }
-                } else if (type.equals("EXPORT")) {
-                    fileTotals.put(key, fileTotals.getOrDefault(key, 0L) + value);
-                    if (value > 26000) {
-                        fileOverweight++;
-                        addWarning(fileWarnings, "Overweight: " + id + " on " + key + ", " + value
-                                + " kg (export limit 26000)");
-                    }
+                ConsignmentType.WeightRule rule = type.rule();
+                fileTotals.put(key, fileTotals.getOrDefault(key, 0L) + value);
+                if (value > rule.limit()) {
+                    fileOverweight++;
+                    addWarning(fileWarnings, "Overweight: " + id + " on " + key + ", " + value
+                            + " kg (" + rule.label() + " limit " + rule.limit() + ")");
                 }
             }
         } catch (IOException e) {
