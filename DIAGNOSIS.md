@@ -1,55 +1,67 @@
-﻿# Diagnosis check-in: observations before fixes
+﻿# Diagnosis
 
-No Java source changes have been made. These observations were collected before attempting fixes.
+These notes were written before fixing the Java code. The original check-in is saved in the first Git commit.
 
-## Setup and evidence
+## What happened when the program ran
 
-- Sample data: 150 vessel manifests, 60 records per file (9,000 records).
-- Expected answer from data/EXPECTED.txt: 191,802,923 kg; 251 overweight containers; 251 warning entries.
-- Working directory: the project directory containing data/.
-- Baseline stress runtime: Eclipse Adoptium JDK 21.0.13.9-hotspot on Windows.
-- The existing target/classes files were used without recompilation. These results describe that supplied build; a fresh source build remains to be verified before fixes.
-- Raw stress output, stderr, timestamps, commands and Java exit codes are in evidence-before/.
+The sample data contains 150 vessels and 9,000 containers. The expected result is 191,802,923 kg, with 251 overweight containers and 251 warning entries.
 
-## Observations
+The tests used Java 21 on Windows. Each row below is a separate stress test:
 
-| Test | Runs | Wrong | Runs with crashed workers | Correct | Readers opened | Readers closed |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 16 threads, repetition 1 | 200 | 200 | 8 | 0 | 30,000 | 0 |
-| 16 threads, repetition 2 | 200 | 200 | 13 | 0 | 30,000 | 0 |
-| 16 threads, repetition 3 | 200 | 200 | 9 | 0 | 30,000 | 0 |
-| 1 thread, control | 200 | 0 | 0 | 200 | 30,000 | 0 |
+| Test | Runs | Wrong results | Runs with a crashed worker | Readers opened / closed |
+| --- | ---: | ---: | ---: | ---: |
+| 16 workers, first test | 200 | 200 | 8 | 30,000 / 0 |
+| 16 workers, second test | 200 | 200 | 13 | 30,000 / 0 |
+| 16 workers, third test | 200 | 200 | 9 | 30,000 / 0 |
+| 1 worker | 200 | 0 | 0 | 30,000 / 0 |
 
-Reproduce each multithreaded test with:
+The first tests used the existing compiled classes. After compiling the unchanged source, another 200 runs with 16 workers were all wrong, with worker crashes in 8 runs. Another 200 runs with one worker all passed. Both fresh-build tests again opened 30,000 readers and explicitly closed none.
+
+A normal run also threw ConcurrentModificationException and reported 167 vessels, even though there are only 150. A debugger check before printing caught another impossible count of 151 vessels, with 150 readers opened and none closed.
+
+Wrong results occurred even without detected worker crashes. All stress processes still exited with code 0, which normally signals success.
+
+## Why it happens
+
+1. **Workers change the same vessel map.** HashMap is not safe for concurrent changes. Even when workers process different vessels, they still change the map's shared internal structure. This can corrupt its entries and vessel count. If files ever share a vessel, the separate read-and-update operation can also lose weight additions. Making the reference final does not make the map safe.
+
+2. **Workers can lose counter updates.** Increasing overweightContainers involves reading, adding and writing. Two workers can both read 10 and both write 11, losing one increment. Crashes can also lower the count by leaving records unread; the tests do not isolate how much each cause contributes.
+
+3. **The warning list changes while another worker reads it.** addWarning() loops through an ArrayList that other workers can modify. This explains the observed ConcurrentModificationException. The failed task stops reading its manifest, so later containers are missed. Concurrent additions and the separate duplicate check are also unsafe.
+
+These problems depend on worker timing, which changes between runs. That explains the intermittent crashes and varying answers.
+
+4. **Manifest readers are never explicitly closed.** processFile() opens a reader but does not close it, even after a successful read. This happens consistently, including with one worker. It risks exhausting file handles, although the tests did not actually reach that point. The reader counters also count opening and closing attempts before those operations finish.
+
+5. **Failures do not stop the final report.** Worker exceptions do not automatically reach the main thread. Reading errors are printed and then ignored. The program can therefore print incomplete results as if processing succeeded.
+
+6. **The wait can end before the work finishes.** tally() waits up to one minute but ignores whether that wait timed out. It could start adding results while workers are still changing them. Cleanup is also not guaranteed on exceptional paths. These risks were found in the code; the tests did not trigger a timeout.
+
+7. **Some input problems are silently missed or crash a worker.** Unknown types, including a future TRANSHIPMENT type, are ignored completely. Missing fields or invalid weights can crash a task. Negative weights are accepted, and very large totals can overflow. These are findings from reading the code, not failures reproduced with the supplied data.
+
+## Why it matters
+
+The biggest risk is missing an overweight container while presenting a successful report. Clerks could clear a shipment that leads to a fine or refusal. Wrong totals also make loading figures unreliable, while leaked resources could eventually stop processing altogether.
+
+The earlier missing-data-folder error was a separate launch issue: the working directory was wrong. It was resolved without changing code.
+
+## Evidence and remaining checks
+
+The raw test output and run details are in evidence-before/. The normal Java 21 output is in baseline-run-java21.txt.
+
+From the project directory, the initial stress commands were:
 
 ```text
 java -cp target/classes BatchTally stress 200 16
-```
-
-Reproduce the control with:
-
-```text
 java -cp target/classes BatchTally stress 200 1
 ```
 
-Use the Java 21 executable recorded in the metadata files to match the runtime.
+The fresh-build commands were:
 
-- All 600 multithreaded runs produced wrong results, but only 30 had a detected worker crash. Crashes alone do not explain all wrong results.
-- Worker crashes were intermittent: the number of affected runs varied between repetitions. A normal Java 21 run printed ConcurrentModificationException stack traces originating in addWarning(), continued reporting results, and reported 167 vessels, 157,931,170 kg and 232 overweight containers. Output is saved in baseline-run-java21.txt, with PowerShell formatting around stderr.
-- The vessel count of 167 is impossible for these 150 vessel manifests and indicates corrupted tally state.
-- Every single-threaded control run passed the harness checks. In this sample, incorrect results and worker crashes were associated with concurrent processing; this does not prove they require a large dataset or happen on every future concurrent run.
-- Reader accounting failed consistently in all four tests: 30,000 opened and zero closed per test. This also occurs without concurrency. Actual exhaustion of available file handles was not observed.
-- All four stress processes returned Java exit code 0 despite failures. The harness counts uncaught worker exceptions instead of printing their stack traces, so empty stderr is not evidence that no workers crashed.
-- The earlier NoSuchFileException for data was a deterministic launch configuration issue when the working directory did not contain data/. Setting the project working directory resolved it.
+```text
+javac --release 21 -g -d target/diagnosis-classes src/main/java/BatchTally.java
+java -cp target/diagnosis-classes BatchTally stress 200 16
+java -cp target/diagnosis-classes BatchTally stress 200 1
+```
 
-## Initial explanations to investigate
-
-Source inspection shows shared mutable HashMap, ArrayList and scalar counter state accessed by workers without synchronization. In addWarning(), iteration can overlap another worker's list modification, explaining the observed ConcurrentModificationException. Scheduling varies between runs, making this failure intermittent. The other shared-state races need to be traced individually rather than attributing every wrong total to the list exception.
-
-processFile() opens a reader without closing it. This matches the consistently unmatched reader counts. Worker task failures also do not reliably prevent a final report from being printed.
-
-## Business risk
-
-The most dangerous observed behaviour is reporting incomplete or incorrect overweight results as a successful tally: a clerk may clear a vessel while an overweight container is missed, risking fines or refused shipment. Wrong weight totals also undermine loading decisions. Resource leaks threaten continued operation as more manifests are processed, although exhaustion was not reproduced here.
-
-These are baseline observations and initial explanations, not a claim that all defects have been diagnosed or fixed. The harness checks aggregate totals and warning counts; it does not verify every vessel total or warning text.
+The harness checks the grand total and counts, not every vessel total or warning message. Its crash count is also subject to handler timing. The sample weights never exceed the domestic limit, so domestic boundaries need separate checks. Passing the stress test alone will not prove every rule is correct.
