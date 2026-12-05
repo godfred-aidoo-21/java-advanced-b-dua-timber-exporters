@@ -8,11 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /** Processes manifests and prints the daily report. Known defects are documented in DIAGNOSIS.md. */
 final class ManifestTally {
-    // Combined results. Main-thread-only aggregation will be introduced in step III.
+    // Only the thread coordinating the tally changes these combined results.
     final Map<String, Long> totals = new HashMap<>();   // kilograms loaded per vessel
     long overweightContainers = 0;                                   // containers over their legal limit
     final List<String> warnings = new ArrayList<>();     // one flag per overweight container
@@ -53,8 +54,8 @@ final class ManifestTally {
         return new TallyResult(fileTotals, fileOverweight, fileWarnings);
     }
 
-    // Transitional bridge: step III will move this combining work to the main thread.
-    void combineResult(TallyResult result) {
+    // Called by the coordinating thread after collecting a worker result.
+    private void combineResult(TallyResult result) {
         for (var entry : result.totals().entrySet()) {
             totals.merge(entry.getKey(), entry.getValue(), Long::sum);
         }
@@ -75,9 +76,16 @@ final class ManifestTally {
     long tally(int threads) throws Exception {
         totals.clear(); overweightContainers = 0; warnings.clear();
         ExecutorService pool = Executors.newFixedThreadPool(threads);
-        for (Path f : ManifestFiles.listData()) pool.execute(() -> combineResult(processFile(f)));
+        List<Future<TallyResult>> results = new ArrayList<>();
+        for (Path f : ManifestFiles.listData()) {
+            results.add(pool.submit(() -> processFile(f)));
+        }
         pool.shutdown();
         pool.awaitTermination(1, TimeUnit.MINUTES);
+        // Read futures in manifest order; workers never touch the combined fields.
+        for (Future<TallyResult> result : results) {
+            combineResult(result.get());
+        }
         long grand = 0;
         for (long v : totals.values()) grand += v;
         return grand;
