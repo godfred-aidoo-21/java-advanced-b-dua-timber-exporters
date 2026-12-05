@@ -10,6 +10,9 @@ public record ManifestRecord(String vessel, String container, ConsignmentType ty
         if (fields.length != 4) {
             throw invalid(file, lineNumber, "expected 4 fields: vessel,container,type,weight");
         }
+        for (int i = 0; i < fields.length; i++) {
+            fields[i] = fields[i].strip();
+        }
         if (fields[0].isBlank() || fields[1].isBlank()) {
             throw invalid(file, lineNumber, "vessel and container ID must not be blank");
         }

@@ -2,12 +2,17 @@ package com.amalitech.training.duatimber;
 
 import com.amalitech.training.duatimber.io.ManifestFiles;
 import com.amalitech.training.duatimber.model.TallyResult;
+import com.amalitech.training.duatimber.model.ManifestRecord;
 import com.amalitech.training.duatimber.reporting.ReportFormatter;
 import com.amalitech.training.duatimber.service.ManifestProcessor;
 import com.amalitech.training.duatimber.service.ManifestTally;
 import com.amalitech.training.duatimber.tools.ReaderTracker;
+import com.amalitech.training.duatimber.tools.StressHarness;
 
 import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.InterruptedIOException;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -18,6 +23,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import javax.tools.Diagnostic;
@@ -45,6 +51,15 @@ public class TallyChecks {
         scratch = Files.createTempDirectory(Path.of("target").toAbsolutePath(), "tally-checks-");
         try {
             test("immutable result snapshots", TallyChecks::immutableResults);
+            test("surrounding field whitespace is accepted", () -> {
+                ManifestRecord record = ManifestRecord.parse(" V , C , EXPORT , 1 ", scratch.resolve("spaces.log"), 1);
+                require(record.vessel().equals("V") && record.container().equals("C")
+                        && record.type().name().equals("EXPORT") && record.weight() == 1,
+                        "surrounding field whitespace was not removed");
+            });
+            test("completed failure is reported before timeout", () -> runChild("failure-priority"));
+            test("worker error without a message has useful context", () -> runChild("error-message"));
+            test("harness restores its handler on success and failure", () -> runChild("handler-restore"));
             test("both legal limits and exact warning text", TallyChecks::boundaries);
             test("invalid input identifies file, line and reason", TallyChecks::invalidInput);
             test("reader opening and closing counts", TallyChecks::readerCounts);
@@ -261,6 +276,87 @@ public class TallyChecks {
         Files.createDirectory(Path.of("data"));
         Path first = Path.of("data/a.log");
         Path second = Path.of("data/b.log");
+        if (mode.equals("failure-priority")) {
+            Files.writeString(first, "V,C,EXPORT,1\n");
+            Files.writeString(second, "V,BAD,EXPORT,nope\n");
+            CountDownLatch slowReaderStarted = new CountDownLatch(1);
+            ReaderTracker readers = new ReaderTracker(file -> {
+                if (file.getFileName().toString().equals("a.log")) {
+                    return new BufferedReader(new Reader() {
+                        @Override
+                        public int read(char[] buffer, int offset, int length) throws IOException {
+                            slowReaderStarted.countDown();
+                            try {
+                                new CountDownLatch(1).await();
+                                throw new AssertionError("blocked reader unexpectedly resumed");
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                                throw new InterruptedIOException("slow reader cancelled");
+                            }
+                        }
+                        @Override
+                        public void close() {}
+                    });
+                }
+                try {
+                    if (!slowReaderStarted.await(2, TimeUnit.SECONDS)) {
+                        throw new IOException("slow-reader fixture did not start");
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new InterruptedIOException("fixture interrupted");
+                }
+                return ManifestFiles.openLog(file);
+            });
+            ManifestTally failing = new ManifestTally(new ManifestProcessor(readers));
+            try {
+                failing.tally(2, Duration.ofSeconds(5));
+                throw new AssertionError("failed manifest was accepted");
+            } catch (IOException expected) {
+                require(expected.getMessage().contains("b.log") && expected.getMessage().contains("line 1")
+                        && expected.getMessage().contains("whole number"), "failure was masked: " + expected);
+            }
+            require(readers.opened() == 2 && readers.closed() == 2, "cancelled reader was not closed");
+            empty(failing);
+            return;
+        }
+        if (mode.equals("error-message")) {
+            Files.writeString(first, "V,C,EXPORT,1\n");
+            ManifestProcessor broken = new ManifestProcessor(file -> { throw new AssertionError(); });
+            ManifestTally failing = new ManifestTally(broken);
+            try {
+                failing.tally(1);
+                throw new AssertionError("worker error was ignored");
+            } catch (IOException expected) {
+                require(expected.getMessage().contains("a.log") && expected.getMessage().contains("java.lang.AssertionError")
+                        && expected.getCause() instanceof AssertionError, "missing worker error context");
+            }
+            empty(failing);
+            return;
+        }
+        if (mode.equals("handler-restore")) {
+            Files.writeString(first, "V,C,EXPORT,1\n");
+            Files.writeString(Path.of("data/EXPECTED.txt"), "1,0,0\n");
+            Thread.UncaughtExceptionHandler original = Thread.getDefaultUncaughtExceptionHandler();
+            Thread.UncaughtExceptionHandler marker = (thread, error) -> {};
+            Thread.setDefaultUncaughtExceptionHandler(marker);
+            try {
+                StressHarness.stress(1, 1);
+                require(Thread.getDefaultUncaughtExceptionHandler() == marker, "handler leaked after success");
+                Files.writeString(first, "V,C,EXPORT,nope\n");
+                try {
+                    StressHarness.stress(1, 1);
+                    throw new AssertionError("harness ignored worker failure");
+                } catch (IOException expected) {
+                    require(expected.getMessage().contains("a.log"), "missing harness failure context");
+                }
+                require(Thread.getDefaultUncaughtExceptionHandler() == marker, "handler leaked after failure");
+            } finally {
+                Thread.setDefaultUncaughtExceptionHandler(original);
+            }
+            clean();
+            return;
+        }
         if (mode.equals("overflow-files") || mode.equals("overflow-grand")) {
             Files.writeString(first, "V,C1,EXPORT,9223372036854775807\n");
             String vessel = mode.equals("overflow-files") ? "V" : "OTHER";

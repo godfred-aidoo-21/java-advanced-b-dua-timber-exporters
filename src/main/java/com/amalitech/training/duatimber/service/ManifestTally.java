@@ -7,14 +7,16 @@ import com.amalitech.training.duatimber.reporting.ReportFormatter;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.CompletionService;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -71,37 +73,56 @@ public final class ManifestTally {
         long timeoutNanos = timeout.toNanos();
         totals.clear(); overweightContainers = 0; warnings.clear();
         List<Path> files = ManifestFiles.listData();
-        List<Future<TallyResult>> results = new ArrayList<>();
-        List<TallyResult> completed = new ArrayList<>();
-
-        // Java 21 closes the executor and waits for workers to release their resources.
-        try (ExecutorService pool = Executors.newFixedThreadPool(threads)) {
-            try {
-                for (Path f : files) {
-                    results.add(pool.submit(() -> processor.processFile(f)));
-                }
-                pool.shutdown();
-                if (!pool.awaitTermination(timeoutNanos, TimeUnit.NANOSECONDS)) {
-                    throw new TimeoutException("manifest processing exceeded " + timeout);
-                }
-                // Collect every successful result before changing the combined totals.
-                for (int i = 0; i < results.size(); i++) {
-                    try {
-                        completed.add(results.get(i).get());
-                    } catch (ExecutionException e) {
-                        throw new IOException("manifest failed: " + files.get(i) + ": "
-                                + e.getCause().getMessage(), e.getCause());
+        TallyResult[] completed = new TallyResult[files.size()];
+        Map<Future<TallyResult>, Integer> indexes = new LinkedHashMap<>();
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CompletionService<TallyResult> completion = new ExecutorCompletionService<>(pool);
+        boolean allCompleted = false;
+        long started = System.nanoTime();
+        try {
+            for (int i = 0; i < files.size(); i++) {
+                Path file = files.get(i);
+                indexes.put(completion.submit(() -> processor.processFile(file)), i);
+            }
+            for (int remaining = files.size(); remaining > 0; remaining--) {
+                // Inspect completed work first, even when the time limit has just expired.
+                Future<TallyResult> finished = completion.poll();
+                if (finished == null) {
+                    long timeLeft = timeoutNanos - (System.nanoTime() - started);
+                    if (timeLeft > 0) {
+                        finished = completion.poll(timeLeft, TimeUnit.NANOSECONDS);
                     }
                 }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw e;
-            } finally {
-                for (Future<TallyResult> result : results) {
+                if (finished == null) {
+                    // A task may have finished just before its completion was queued.
+                    for (var entry : indexes.entrySet()) {
+                        if (entry.getKey().isDone() && !entry.getKey().isCancelled()) {
+                            readResult(entry.getKey(), files.get(entry.getValue()));
+                        }
+                    }
+                    throw new TimeoutException("manifest processing exceeded " + timeout);
+                }
+                int index = indexes.get(finished);
+                completed[index] = readResult(finished, files.get(index));
+            }
+            allCompleted = true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw e;
+        } finally {
+            if (allCompleted) {
+                pool.shutdown();
+            } else {
+                for (Future<TallyResult> result : indexes.keySet()) {
                     result.cancel(true);
                 }
                 pool.shutdownNow();
             }
+            // Wait for reader cleanup; close preserves interruption status.
+            pool.close();
+        }
+        if (Thread.currentThread().isInterrupted()) {
+            throw new InterruptedException("manifest processing interrupted during cleanup");
         }
         try {
             for (TallyResult result : completed) {
@@ -118,6 +139,20 @@ public final class ManifestTally {
             overweightContainers = 0;
             warnings.clear();
             throw new IOException("combined weight exceeds the supported range", e);
+        }
+    }
+
+    private static TallyResult readResult(Future<TallyResult> future, Path file)
+            throws IOException, InterruptedException {
+        try {
+            return future.get();
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            String detail = cause.getMessage();
+            if (detail == null || detail.isBlank()) {
+                detail = cause.getClass().getName();
+            }
+            throw new IOException("manifest failed: " + file + ": " + detail, cause);
         }
     }
 
