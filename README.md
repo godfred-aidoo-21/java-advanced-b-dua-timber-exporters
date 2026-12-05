@@ -1,19 +1,15 @@
 # Dua Timber Exporters
 
-A Java command-line application for processing timber shipping manifests. It calculates the weight loaded onto each vessel and flags containers that exceed the limit for their consignment type.
+A Java command-line application that reads timber shipping manifests, totals the weight on each vessel, and flags overweight containers.
 
-## Current status
-
-Concurrent aggregation, reader cleanup, worker failure handling, timeouts and explicit consignment rules have been implemented. Invalid records identify the file, line and reason. Regression checks have exposed a remaining weight-overflow defect; final verification is still pending.
-
-See [DIAGNOSIS.md](DIAGNOSIS.md) for the findings and [evidence-before/](evidence-before/) for recorded stress-test results. The current output should not be used to clear shipments.
+The corrected version passes all 13 regression test groups and 1,300 stress runs with up to 32 workers. All readers opened during those stress runs were explicitly closed.
 
 ## Requirements
 
 - JDK 21 or later, with `java` and `javac` available in your terminal.
 - No external libraries are required.
 
-Run all commands from the project root, where `pom.xml` and the `data/` directory are located. In IntelliJ, set the run configuration's working directory to this folder.
+Run commands from the project root, where `pom.xml` and `data/` are located. In IntelliJ, use this folder as the run configuration's working directory.
 
 ## Build and run
 
@@ -29,116 +25,140 @@ Process the manifests:
 java -cp target/classes BatchTally run
 ```
 
-The report includes the vessel count, combined weight in kilograms, overweight-container count, and up to five example warnings. Normal processing uses eight worker threads. Omitting `run` also starts normal processing.
+Normal processing uses eight workers. The report shows the vessel count, combined weight, overweight-container count, and up to five example warnings. Its wording and weight rules are unchanged; warning order is now repeatable.
 
-## Manifest format
+## Manifest format and limits
 
-Each `.log` file in `data/` represents a vessel manifest. Each line contains four comma-separated fields, without a header:
-
-```text
-vessel,container ID,consignment type,weight in kilograms
-```
-
-For example:
+Each `.log` file in `data/` is a vessel manifest. Each line has four comma-separated fields, without a header:
 
 ```text
 VESSEL_001,DUA001-01,EXPORT,24363
 ```
 
-The legal limits are:
+The fields are vessel, container ID, consignment type and weight in kilograms.
 
 | Consignment type | Maximum weight per container |
 | --- | ---: |
 | DOMESTIC | 28,000 kg |
 | EXPORT | 26,000 kg |
 
-A container is flagged only when its weight exceeds its limit. A container exactly at the limit is allowed. These limits apply to individual containers; the application does not check a vessel-wide weight limit.
+A container exactly at its limit is allowed. The application totals vessel weights but does not apply a vessel-wide weight limit.
 
-## Stress testing
+Unknown types, missing fields, blank identifiers, invalid numbers and negative weights are rejected. Errors identify the filename, line number and reason. A total outside Java's supported numeric range also fails instead of wrapping into a negative value. Failed batches print no successful tally.
 
-Run 200 repetitions using 16 worker threads:
+## Design choices
 
-```shell
-java -cp target/classes BatchTally stress
-```
+Each worker reads one manifest into its own totals, counter and warning list, then returns an immutable `TallyResult`. Only the coordinating thread combines results. This removes competing updates without needing locks around several shared objects.
 
-Specify the repetition count followed by the worker count:
+Futures carry worker results and failures back to the coordinator. Every worker must succeed before results are combined. Duplicate warning messages are removed, while repeated records still contribute to weights and overweight counts. Files are combined in manifest order, making warning examples repeatable.
 
-```shell
-java -cp target/classes BatchTally stress 500 8
-```
+Try-with-resources closes readers on success and failure. The program waits up to one minute for workers, then fails and cancels unfinished work if necessary. It preserves interruption status and waits for executor cleanup. Cancellation is checked between records; a blocked file read can delay cleanup beyond the processing timeout.
 
-For comparison, run with one worker:
+Checked addition rejects overflow within a manifest, across files and in the grand total. Overflow invalidates the whole batch, including results already combined.
 
-```shell
-java -cp target/classes BatchTally stress 200 1
-```
+### Adding transhipment
 
-The harness compares the combined weight, overweight-container count, and warning count against `data/EXPECTED.txt`. It reports mismatches, runs with detected worker crashes, and reader opening/closing counts. It does not compare every vessel total or warning message. Currently, an exit code of zero does not guarantee a successful tally; check the reported results.
+`ConsignmentType` defines the accepted types. Its exhaustive switch has no default and returns each type's weight limit and warning label together.
+
+Add `TRANSHIPMENT` to the enum, then provide its business-approved rule. Java refuses to compile until the missing case is handled. Parsing then accepts the new type automatically, and processing uses the same rule without another type-specific branch. Add boundary tests for the new limit and extend sample generation if transhipment examples are needed.
+
+The compiler catches missing cases, not an incorrect business limit. Tests and review must still confirm the rule.
+
+### Extra improvement
+
+Input errors include the manifest filename, line number and reason. This helps clerks find and correct bad records quickly, rather than searching through files after a vague worker crash.
 
 ## Regression checks
 
-Run these commands from the project root using JDK 21 or later:
+After building the application, compile and run the checks in PowerShell:
 
 ```powershell
-javac --release 21 -d target/classes -sourcepath src/main/java src/main/java/BatchTally.java
 javac --release 21 -cp target/classes -d target/test-classes src/test/java/TallyChecks.java
 java -cp "target/classes;target/test-classes" TallyChecks
 ```
 
-On Linux or macOS, use `:` instead of `;` between the classpath entries.
+On Linux or macOS, use `:` instead of `;` between classpath entries. These checks run explicitly; `mvn test` does not automatically execute them. The suite exits nonzero if any check fails.
 
-The suite needs no external test libraries. It runs explicitly with the command above; `mvn test` does not automatically run it. It prints each result and exits nonzero if any check fails.
+All **13 test groups pass**. They cover immutable results, both weight boundaries, exact report wording, every sample vessel total and warning, duplicate messages, repeated calls, invalid input, failed batches, timeout, interruption, resource cleanup, missing consignment rules, and overflow.
 
-Checks cover immutable results, weight boundaries, exact report wording, every sample vessel total and warning, duplicate messages, invalid input, failed batches, timeout, interruption, reader/executor cleanup, compiler enforcement for new types, and weight overflow.
+Fixtures run under temporary directories inside `target/` and are removed afterwards. The supplied manifests are only read. The compiler check changes a temporary enum copy, not production source.
 
-Batch fixtures run in separate Java processes under temporary directories inside `target/`, so they cannot overwrite the supplied `data/` files. The sample-data checks only read those files. Temporary fixtures are removed after the run. Source files are not modified by the enum extension check.
+## Stress testing and evidence
 
-Current result: 10 test groups pass and 3 overflow checks fail. Very large combined weights can wrap into negative totals; that defect remains to be fixed.
+Run 200 repetitions with 16 workers:
+
+```shell
+java -cp target/classes BatchTally stress 200 16
+```
+
+The arguments are repetitions followed by workers. To repeat the recorded workloads, run the command above three times, then run:
+
+```shell
+java -cp target/classes BatchTally stress 200 1
+java -cp target/classes BatchTally stress 500 32
+```
+
+The original and corrected tests used Java 21 on Windows with the same sample dataset:
+
+| Version and workload | Runs | Wrong results | Runs with worker crashes | Readers opened / closed |
+| --- | ---: | ---: | ---: | ---: |
+| Original: 16 workers, three tests | 600 | 600 | 30 | 90,000 / 0 |
+| Corrected: 16 workers, three tests | 600 | 0 | 0 | 90,000 / 90,000 |
+| Corrected: 1 worker | 200 | 0 | 0 | 30,000 / 30,000 |
+| Corrected: 32 workers | 500 | 0 | 0 | 75,000 / 75,000 |
+
+The corrected version completed **1,300 runs** with no wrong results or detected worker crashes. All **195,000 readers** were closed.
+
+- [DIAGNOSIS.md](DIAGNOSIS.md) explains the original failures and business risks.
+- [evidence-before/](evidence-before/) contains the original outputs and run details.
+- [evidence-after/summary.csv](evidence-after/summary.csv) lists each corrected stress test.
+- [evidence-after/environment.json](evidence-after/environment.json) records the Java version, source commit and build command. The same folder contains raw outputs, timestamps, exit codes, and source/data hashes.
+
+The harness checks the grand total and warning counts, not every vessel total or warning text. The regression suite checks those separately using an independent sequential calculation. Check the stress summary and reader counts rather than relying only on the exit code: the original harness is retained and does not turn aggregate mismatches into a failing exit status.
+
+Repeated runs support the design reasoning, but cannot exercise every possible schedule or filesystem failure. Actual file-handle exhaustion was not reproduced in the baseline; the unmatched reader counts established the leak.
 
 ## Sample data
 
-The supplied dataset contains 150 manifests with 60 containers each, for 9,000 container records. Its expected results are:
+The dataset contains 150 manifests with 60 records each: 9,000 containers.
 
-| Measure | Expected value |
+| Measure | Expected result |
 | --- | ---: |
 | Vessels | 150 |
 | Combined weight | 191,802,923 kg |
 | Overweight containers | 251 |
 | Warning entries | 251 |
 
-To recreate the sample data:
+To recreate it:
 
 ```shell
 java -cp target/classes BatchTally generate
 ```
 
-This deletes existing `.log` files in `data/` and replaces `EXPECTED.txt`. Use it only for sample data, never against operational manifests. Generation uses a fixed random seed so the dataset is repeatable.
+This deletes existing `.log` files in `data/` and replaces `EXPECTED.txt`. Use it only for sample data. A fixed random seed keeps the dataset repeatable. The generator intentionally produces the original domestic/export dataset; it remains independent of the processing rules.
 
 ## Project structure
 
 ```text
 java-advanced-b-dua-timber-exporters/
 ├── src/
-│   ├── main/
-│   │   └── java/
-│   │       ├── BatchTally.java            # Command-line entry point
-│   │       ├── ManifestTally.java         # Manifest processing and reporting
-│   │       ├── ManifestFiles.java         # File discovery and reader counters
-│   │       ├── TallyResult.java           # Immutable processing results
-│   │       ├── ConsignmentType.java       # Consignment weight rules
-│   │       ├── ManifestRecord.java        # Record parsing and validation
-│   │       ├── SampleDataGenerator.java   # Sample-data generation
-│   │       └── StressHarness.java         # Repeated result checks
-│   └── test/
-│       └── java/
-│           └── TallyChecks.java           # Regression checks
+│   ├── main/java/
+│   │   ├── BatchTally.java                # Command-line entry point
+│   │   ├── ManifestTally.java             # Parallel processing and reporting
+│   │   ├── ManifestFiles.java             # File discovery and reader counts
+│   │   ├── TallyResult.java               # Immutable processing results
+│   │   ├── ConsignmentType.java           # Legal weight rules
+│   │   ├── ManifestRecord.java            # Record parsing and validation
+│   │   ├── SampleDataGenerator.java       # Sample-data generation
+│   │   └── StressHarness.java             # Repeated aggregate checks
+│   └── test/java/
+│       └── TallyChecks.java               # Regression checks
 ├── data/                                  # Sample manifests and expected results
-├── evidence-before/                       # Baseline test output and run details
-├── DIAGNOSIS.md                           # Observed failures and root causes
-├── README.md                              # Project documentation and test instructions
-├── pom.xml                                # Maven project configuration
+├── evidence-before/                       # Original stress evidence
+├── evidence-after/                        # Corrected stress evidence
+├── DIAGNOSIS.md                           # Original findings and risks
+├── README.md                              # Setup, design and verification
+├── pom.xml                                # Maven configuration
 ├── .gitignore                             # Files excluded from Git
-└── target/                                # Generated build files; ignored by Git
+└── target/                                # Generated files; ignored by Git
 ```
-

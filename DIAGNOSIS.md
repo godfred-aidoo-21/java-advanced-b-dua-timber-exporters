@@ -1,6 +1,6 @@
 # Diagnosis
 
-These notes were written before fixing the Java code. The original check-in is saved in the first Git commit.
+The observations below describe the original program before fixes. The original check-in is preserved in the first Git commit. Current design decisions and verification results are in [README.md](README.md).
 
 ## What happened when the program ran
 
@@ -45,7 +45,7 @@ The biggest risk is missing an overweight container while presenting a successfu
 
 The earlier missing-data-folder error was a separate launch issue: the working directory was wrong. It was resolved without changing code.
 
-## Evidence and remaining checks
+## Original evidence
 
 The raw stress-test output and run details are in evidence-before/. The earlier normal-run output remains available in the initial Git commit.
 
@@ -56,7 +56,7 @@ java -cp target/classes BatchTally stress 200 16
 java -cp target/classes BatchTally stress 200 1
 ```
 
-The fresh-build commands were:
+The fresh-build commands below were used with the original single-file source, preserved in Git history:
 
 ```text
 javac --release 21 -g -d target/diagnosis-classes src/main/java/BatchTally.java
@@ -65,3 +65,9 @@ java -cp target/diagnosis-classes BatchTally stress 200 1
 ```
 
 The harness checks the grand total and counts, not every vessel total or warning message. Its crash count is also subject to handler timing. The sample weights never exceed the domestic limit, so domestic boundaries need separate checks. Passing the stress test alone will not prove every rule is correct.
+
+## Follow-up after fixes
+
+All 13 regression test groups now pass, including the overflow checks that initially failed. Three repeated 200-run tests with 16 workers, a 200-run single-worker control and 500 runs with 32 workers all passed. Every reader opened in those 1,300 stress runs was closed.
+
+The original observations above are kept as the baseline. The final design, input-error improvement, limitations and before/after comparison are documented in [README.md](README.md). Raw corrected stress results are in [evidence-after/](evidence-after/).
