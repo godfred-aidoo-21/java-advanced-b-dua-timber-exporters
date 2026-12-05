@@ -4,7 +4,7 @@ A Java command-line application for processing timber shipping manifests. It cal
 
 ## Current status
 
-The source has been split into smaller classes for readability. Concurrency and resource-management fixes are still in progress: processing with multiple workers can produce incorrect totals or worker crashes, and manifest readers are not explicitly closed.
+Concurrent aggregation, reader cleanup, worker failure handling, timeouts and explicit consignment rules have been implemented. Invalid records identify the file, line and reason. Regression checks have exposed a remaining weight-overflow defect; final verification is still pending.
 
 See [DIAGNOSIS.md](DIAGNOSIS.md) for the findings and [evidence-before/](evidence-before/) for recorded stress-test results. The current output should not be used to clear shipments.
 
@@ -76,6 +76,26 @@ java -cp target/classes BatchTally stress 200 1
 
 The harness compares the combined weight, overweight-container count, and warning count against `data/EXPECTED.txt`. It reports mismatches, runs with detected worker crashes, and reader opening/closing counts. It does not compare every vessel total or warning message. Currently, an exit code of zero does not guarantee a successful tally; check the reported results.
 
+## Regression checks
+
+Run these commands from the project root using JDK 21 or later:
+
+```powershell
+javac --release 21 -d target/classes -sourcepath src/main/java src/main/java/BatchTally.java
+javac --release 21 -cp target/classes -d target/test-classes src/test/java/TallyChecks.java
+java -cp "target/classes;target/test-classes" TallyChecks
+```
+
+On Linux or macOS, use `:` instead of `;` between the classpath entries.
+
+The suite needs no external test libraries. It runs explicitly with the command above; `mvn test` does not automatically run it. It prints each result and exits nonzero if any check fails.
+
+Checks cover immutable results, weight boundaries, exact report wording, every sample vessel total and warning, duplicate messages, invalid input, failed batches, timeout, interruption, reader/executor cleanup, compiler enforcement for new types, and weight overflow.
+
+Batch fixtures run in separate Java processes under temporary directories inside `target/`, so they cannot overwrite the supplied `data/` files. The sample-data checks only read those files. Temporary fixtures are removed after the run. Source files are not modified by the enum extension check.
+
+Current result: 10 test groups pass and 3 overflow checks fail. Very large combined weights can wrap into negative totals; that defect remains to be fixed.
+
 ## Sample data
 
 The supplied dataset contains 150 manifests with 60 containers each, for 9,000 container records. Its expected results are:
@@ -100,18 +120,23 @@ This deletes existing `.log` files in `data/` and replaces `EXPECTED.txt`. Use i
 ```text
 java-advanced-b-dua-timber-exporters/
 ├── src/
-│   └── main/
+│   ├── main/
+│   │   └── java/
+│   │       ├── BatchTally.java            # Command-line entry point
+│   │       ├── ManifestTally.java         # Manifest processing and reporting
+│   │       ├── ManifestFiles.java         # File discovery and reader counters
+│   │       ├── TallyResult.java           # Immutable processing results
+│   │       ├── ConsignmentType.java       # Consignment weight rules
+│   │       ├── ManifestRecord.java        # Record parsing and validation
+│   │       ├── SampleDataGenerator.java   # Sample-data generation
+│   │       └── StressHarness.java         # Repeated result checks
+│   └── test/
 │       └── java/
-│           ├── BatchTally.java            # Command-line entry point
-│           ├── ManifestTally.java         # Manifest processing and reporting
-│           ├── ManifestFiles.java         # File discovery and reader counters
-│           ├── SampleDataGenerator.java   # Sample-data generation
-│           └── StressHarness.java         # Repeated result checks
+│           └── TallyChecks.java           # Regression checks
 ├── data/                                  # Sample manifests and expected results
 ├── evidence-before/                       # Baseline test output and run details
 ├── DIAGNOSIS.md                           # Observed failures and root causes
-├── README.md                              # Project documentation
-├── baseline-run-java21.txt                # Normal-run baseline output
+├── README.md                              # Project documentation and test instructions
 ├── pom.xml                                # Maven project configuration
 ├── .gitignore                             # Files excluded from Git
 └── target/                                # Generated build files; ignored by Git

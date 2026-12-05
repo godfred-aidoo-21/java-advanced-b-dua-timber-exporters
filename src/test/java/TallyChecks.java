@@ -1,0 +1,332 @@
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import javax.tools.Diagnostic;
+import javax.tools.DiagnosticCollector;
+import javax.tools.JavaFileObject;
+import javax.tools.ToolProvider;
+
+/** Dependency-free regression suite. Run from the project root; see README.md. */
+public class TallyChecks {
+    private static int passed;
+    private static int failed;
+    private static Path scratch;
+
+    @FunctionalInterface
+    interface Check { void run() throws Exception; }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length != 0) {
+            child(args[0]);
+            return;
+        }
+        Files.createDirectories(Path.of("target"));
+        scratch = Files.createTempDirectory(Path.of("target").toAbsolutePath(), "tally-checks-");
+        try {
+            test("immutable result snapshots", TallyChecks::immutableResults);
+            test("both legal limits and exact warning text", TallyChecks::boundaries);
+            test("invalid input identifies file, line and reason", TallyChecks::invalidInput);
+            test("reader opening and closing counts", TallyChecks::readerCounts);
+            test("shared vessels, duplicates, report and repeated calls", () -> runChild("batch"));
+            test("failed tasks publish no partial report and can be retried", () -> runChild("failure"));
+            test("timeouts and interruption release workers and readers", () -> runChild("completion"));
+            test("missing data directory fails cleanly", () -> runChild("missing"));
+            test("new consignment requires a rule at compile time", TallyChecks::extensionCheck);
+            test("every sample vessel and warning on 1, 8, 16 and 32 workers", TallyChecks::sampleResults);
+            test("per-manifest weight overflow is rejected", TallyChecks::fileOverflow);
+            test("cross-file vessel overflow is rejected", () -> runChild("overflow-files"));
+            test("grand-total overflow is rejected", () -> runChild("overflow-grand"));
+        } finally {
+            try (var paths = Files.walk(scratch)) {
+                for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
+            }
+        }
+        System.out.println("Results: " + passed + " passed, " + failed + " failed.");
+        if (failed != 0) throw new AssertionError("Regression checks failed");
+    }
+
+    private static void test(String name, Check check) {
+        try {
+            check.run();
+            passed++;
+            System.out.println("PASS: " + name);
+        } catch (Exception | AssertionError error) {
+            failed++;
+            System.out.println("FAIL: " + name + " -- " + error.getMessage());
+        }
+    }
+
+    private static void require(boolean condition, String reason) {
+        if (!condition) throw new AssertionError(reason);
+    }
+
+    private static void immutableResults() {
+        var totals = new LinkedHashMap<String, Long>();
+        totals.put("V2", 2L);
+        totals.put("V1", 1L);
+        var warnings = new ArrayList<>(List.of("first", "second"));
+        var result = new TallyResult(totals, 1, warnings);
+        totals.clear();
+        warnings.clear();
+        require(new ArrayList<>(result.totals().keySet()).equals(List.of("V2", "V1")), "totals or order changed");
+        require(result.warnings().equals(List.of("first", "second")) && result.overweightContainers() == 1, "snapshot changed");
+        try {
+            result.totals().clear();
+            throw new AssertionError("totals can be changed");
+        } catch (UnsupportedOperationException expected) {}
+        try {
+            result.warnings().add("third");
+            throw new AssertionError("warnings can be changed");
+        } catch (UnsupportedOperationException expected) {}
+    }
+
+    private static void boundaries() throws Exception {
+        Path file = scratch.resolve("boundaries.log");
+        Files.writeString(file, "V,E1,EXPORT,25999\nV,E2,EXPORT,26000\nV,E3,EXPORT,26001\n"
+                + "V,D1,DOMESTIC,27999\nV,D2,DOMESTIC,28000\nV,D3,DOMESTIC,28001\nV,Z,DOMESTIC,0\n");
+        var result = ManifestTally.processFile(file);
+        require(result.totals().equals(Map.of("V", 162000L)), "wrong weight total");
+        require(result.overweightContainers() == 2, "limits must be strictly exceeded");
+        require(result.warnings().equals(List.of(
+                "Overweight: E3 on V, 26001 kg (export limit 26000)",
+                "Overweight: D3 on V, 28001 kg (domestic limit 28000)")), "warning text changed");
+        balanced();
+    }
+
+    private static void invalidInput() throws Exception {
+        Path file = scratch.resolve("invalid.log");
+        String[][] cases = {
+            {"V,C,TRANSHIPMENT,1", "unknown consignment type"},
+            {"V,C,EXPORT", "expected 4 fields"}, {"V,C,EXPORT,1,extra", "expected 4 fields"},
+            {",C,EXPORT,1", "must not be blank"}, {"V, ,EXPORT,1", "must not be blank"},
+            {"V,C,EXPORT,-1", "must not be negative"}, {"V,C,EXPORT,nope", "whole number"},
+            {"V,C,EXPORT,1.5", "whole number"}, {"V,C,EXPORT,9223372036854775808", "supported range"},
+            {"V,C,EXPORT,", "whole number"}, {"", "expected 4 fields"}
+        };
+        for (String[] input : cases) {
+            Files.writeString(file, "V,GOOD,EXPORT,1\n" + input[0] + "\n");
+            try {
+                ManifestTally.processFile(file);
+                throw new AssertionError("invalid record accepted: " + input[0]);
+            } catch (IOException expected) {
+                String message = expected.getMessage();
+                require(message.contains(file.toString()) && message.contains("line 2")
+                        && message.contains(input[1]), "incomplete error: " + message);
+            }
+            balanced();
+        }
+    }
+
+    private static void readerCounts() throws Exception {
+        int opened = ManifestFiles.READERS_OPENED.get();
+        try {
+            ManifestFiles.openLog(scratch.resolve("missing.log"));
+            throw new AssertionError("missing file opened");
+        } catch (IOException expected) {}
+        require(ManifestFiles.READERS_OPENED.get() == opened, "failed open counted");
+        Path file = scratch.resolve("reader.log");
+        Files.writeString(file, "V,C,EXPORT,1\n");
+        var reader = ManifestFiles.openLog(file);
+        int closed = ManifestFiles.READERS_CLOSED.get();
+        reader.close();
+        reader.close();
+        require(ManifestFiles.READERS_CLOSED.get() == closed + 1, "double close counted twice");
+        balanced();
+    }
+
+    private static void sampleResults() throws Exception {
+        Map<String, Long> totals = new HashMap<>();
+        var warnings = new HashSet<String>();
+        long count = 0;
+        // Independent sequential calculation: no production parser or weight-rule methods.
+        for (Path file : ManifestFiles.listData()) {
+            for (String line : Files.readAllLines(file)) {
+                String[] fields = line.split(",");
+                long weight = Long.parseLong(fields[3]);
+                totals.merge(fields[0], weight, Long::sum);
+                boolean export = fields[2].equals("EXPORT");
+                long limit = export ? 26000 : 28000;
+                if (weight > limit) {
+                    count++;
+                    warnings.add("Overweight: " + fields[1] + " on " + fields[0] + ", " + weight
+                            + " kg (" + (export ? "export" : "domestic") + " limit " + limit + ")");
+                }
+            }
+        }
+        List<String> warningOrder = null;
+        for (int threads : new int[] {1, 8, 16, 32}) {
+            var job = new ManifestTally();
+            require(job.tally(threads) == 191802923L && job.totals.size() == 150, "wrong sample totals");
+            require(job.totals.equals(totals), "incorrect per-vessel total");
+            require(job.overweightContainers == count && count == 251, "incorrect overweight count");
+            require(new HashSet<>(job.warnings).equals(warnings) && job.warnings.size() == warnings.size(), "wrong warnings");
+            if (warningOrder != null) require(job.warnings.equals(warningOrder), "unstable warning order");
+            warningOrder = List.copyOf(job.warnings);
+        }
+        clean();
+    }
+
+    private static void extensionCheck() throws Exception {
+        Path directory = Files.createDirectory(scratch.resolve("extension"));
+        Path file = directory.resolve("ConsignmentType.java");
+        String source = Files.readString(Path.of("src/main/java/ConsignmentType.java"));
+        String extended = source.replace("    EXPORT;", "    EXPORT,\n    TRANSHIPMENT;");
+        require(!extended.equals(source), "extension fixture did not add a type");
+        Files.writeString(file, extended);
+        var compiler = ToolProvider.getSystemJavaCompiler();
+        require(compiler != null, "tests require a JDK");
+        var diagnostics = new DiagnosticCollector<JavaFileObject>();
+        try (var manager = compiler.getStandardFileManager(diagnostics, null, null)) {
+            boolean success = compiler.getTask(null, manager, diagnostics,
+                    List.of("--release", "21", "-d", directory.toString()), null,
+                    manager.getJavaFileObjects(file.toFile())).call();
+            require(!success && diagnostics.getDiagnostics().stream().anyMatch(d ->
+                    d.getKind() == Diagnostic.Kind.ERROR && d.getMessage(java.util.Locale.ENGLISH)
+                            .contains("does not cover all possible input values")), "missing rule was not caught by compiler");
+        }
+    }
+
+    private static void fileOverflow() throws Exception {
+        Path file = scratch.resolve("overflow.log");
+        Files.writeString(file, "V,C1,EXPORT,9223372036854775807\nV,C2,EXPORT,1\n");
+        try {
+            var result = ManifestTally.processFile(file);
+            throw new AssertionError("overflow accepted as " + result.totals().get("V") + " kg");
+        } catch (ArithmeticException | IOException expected) {}
+        balanced();
+    }
+
+    private static void runChild(String mode) throws Exception {
+        Path directory = Files.createDirectory(scratch.resolve(mode));
+        String[] entries = System.getProperty("java.class.path").split(java.io.File.pathSeparator);
+        for (int i = 0; i < entries.length; i++) entries[i] = Path.of(entries[i]).toAbsolutePath().toString();
+        String classpath = String.join(java.io.File.pathSeparator, entries);
+        Path log = directory.resolve("output.txt");
+        String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        Process process = new ProcessBuilder(java, "-cp", classpath, "TallyChecks", mode)
+                .directory(directory.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        if (!process.waitFor(30, TimeUnit.SECONDS)) {
+            process.destroyForcibly().waitFor();
+            throw new AssertionError("child process did not finish");
+        }
+        require(process.exitValue() == 0, Files.readString(log).strip());
+    }
+
+    private static void child(String mode) throws Exception {
+        if (mode.equals("missing")) {
+            var job = new ManifestTally();
+            try { job.tally(4); throw new AssertionError("missing directory accepted"); }
+            catch (IOException expected) {}
+            empty(job);
+            return;
+        }
+        Files.createDirectory(Path.of("data"));
+        Path first = Path.of("data/a.log");
+        Path second = Path.of("data/b.log");
+        if (mode.equals("overflow-files") || mode.equals("overflow-grand")) {
+            Files.writeString(first, "V,C1,EXPORT,9223372036854775807\n");
+            String vessel = mode.equals("overflow-files") ? "V" : "OTHER";
+            Files.writeString(second, vessel + ",C2,EXPORT,1\n");
+            var job = new ManifestTally();
+            try {
+                long grand = job.tally(4);
+                throw new AssertionError("overflow accepted as " + grand + " kg");
+            } catch (ArithmeticException | IOException expected) {}
+            empty(job);
+            return;
+        }
+        if (mode.equals("completion")) {
+            Files.writeString(first, "V,C,EXPORT,1\n".repeat(200000));
+            var job = new ManifestTally();
+            try { job.tally(1, Duration.ofNanos(1)); throw new AssertionError("timeout ignored"); }
+            catch (TimeoutException expected) {}
+            empty(job);
+            Thread.currentThread().interrupt();
+            try {
+                try { job.tally(4); throw new AssertionError("interruption ignored"); }
+                catch (InterruptedException expected) {
+                    require(Thread.currentThread().isInterrupted(), "interrupt status lost");
+                }
+            } finally { Thread.interrupted(); }
+            empty(job);
+            Files.writeString(first, "V,C,EXPORT,1\n");
+            require(job.tally(4) == 1, "retry after interruption failed");
+            clean();
+            return;
+        }
+        Files.writeString(first, "B,E1,EXPORT,25999\nB,E2,EXPORT,26000\nB,E3,EXPORT,26001\n"
+                + "B,D1,DOMESTIC,27999\nB,D2,DOMESTIC,28000\nB,D3,DOMESTIC,28001\nS,DUP,EXPORT,27000\n");
+        Files.writeString(second, "S,DUP,EXPORT,27000\n");
+        var job = new ManifestTally();
+        require(job.tally(8) == 216000 && job.overweightContainers == 4, "wrong fixture total or count");
+        require(job.totals.equals(Map.of("B", 162000L, "S", 54000L)), "shared vessel not combined");
+        List<String> warnings = List.of("Overweight: E3 on B, 26001 kg (export limit 26000)",
+                "Overweight: D3 on B, 28001 kg (domestic limit 28000)",
+                "Overweight: DUP on S, 27000 kg (export limit 26000)");
+        require(job.warnings.equals(warnings), "duplicate warning or wrong order");
+        if (mode.equals("batch")) {
+            require(job.tally(1) == 216000 && job.warnings.equals(warnings), "repeat call changed result");
+            String report = captureReport(job, false);
+            String expected = "2 vessels loaded, 216000 kg in total.\n4 containers over their legal limit, for example:\n"
+                    + "  " + String.join("\n  ", warnings) + "\n";
+            require(report.replace("\r\n", "\n").equals(expected), "report wording changed");
+        } else if (mode.equals("failure")) {
+            Files.writeString(second, "V,BAD,EXPORT,nope\n");
+            require(captureReport(job, true).isEmpty(), "failed batch printed success");
+            empty(job);
+            Files.delete(second);
+            Files.createDirectory(second);
+            try { job.tally(4); throw new AssertionError("worker read failure ignored"); }
+            catch (IOException expected) { require(expected.getMessage().contains("b.log"), "missing file context"); }
+            empty(job);
+            Files.delete(second);
+            Files.writeString(second, "S,DUP,EXPORT,27000\n");
+            require(job.tally(4) == 216000, "retry after correction failed");
+        } else {
+            throw new AssertionError("unknown child mode: " + mode);
+        }
+        clean();
+    }
+
+    private static String captureReport(ManifestTally job, boolean shouldFail) throws Exception {
+        PrintStream original = System.out;
+        var bytes = new ByteArrayOutputStream();
+        try (var stream = new PrintStream(bytes)) {
+            System.setOut(stream);
+            try {
+                job.runOnce();
+                require(!shouldFail, "failed batch returned successfully");
+            } catch (IOException expected) {
+                require(shouldFail && expected.getMessage().contains("b.log"), "unexpected error");
+            }
+        } finally { System.setOut(original); }
+        return bytes.toString(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private static void balanced() {
+        require(ManifestFiles.READERS_OPENED.get() == ManifestFiles.READERS_CLOSED.get(), "reader leak");
+    }
+
+    private static void clean() {
+        balanced();
+        require(Thread.getAllStackTraces().keySet().stream().noneMatch(
+                thread -> thread.isAlive() && thread.getName().startsWith("pool-")), "executor still running");
+    }
+
+    private static void empty(ManifestTally job) {
+        require(job.totals.isEmpty() && job.overweightContainers == 0 && job.warnings.isEmpty(), "partial result published");
+        clean();
+    }
+}

@@ -1,4 +1,4 @@
-﻿# Diagnosis
+# Diagnosis
 
 These notes were written before fixing the Java code. The original check-in is saved in the first Git commit.
 
@@ -47,7 +47,7 @@ The earlier missing-data-folder error was a separate launch issue: the working d
 
 ## Evidence and remaining checks
 
-The raw test output and run details are in evidence-before/. The normal Java 21 output is in baseline-run-java21.txt.
+The raw stress-test output and run details are in evidence-before/. The earlier normal-run output remains available in the initial Git commit.
 
 From the project directory, the initial stress commands were:
 
