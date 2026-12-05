@@ -1,9 +1,11 @@
+package com.amalitech.training.duatimber.model;
+
 import java.io.IOException;
 import java.nio.file.Path;
 
 /** One container record parsed from a manifest. */
-record ManifestRecord(String vessel, String container, ConsignmentType type, long weight) {
-    static ManifestRecord parse(String line, Path file, long lineNumber) throws IOException {
+public record ManifestRecord(String vessel, String container, ConsignmentType type, long weight) {
+    public static ManifestRecord parse(String line, Path file, long lineNumber) throws IOException {
         String[] fields = line.split(",", -1);
         if (fields.length != 4) {
             throw invalid(file, lineNumber, "expected 4 fields: vessel,container,type,weight");

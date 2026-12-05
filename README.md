@@ -16,13 +16,13 @@ Run commands from the project root, where `pom.xml` and `data/` are located. In 
 Compile the application:
 
 ```shell
-javac --release 21 -d target/classes -sourcepath src/main/java src/main/java/BatchTally.java
+javac --release 21 -d target/classes -sourcepath src/main/java src/main/java/com/amalitech/training/duatimber/BatchTally.java
 ```
 
 Process the manifests:
 
 ```shell
-java -cp target/classes BatchTally run
+java -cp target/classes com.amalitech.training.duatimber.BatchTally run
 ```
 
 Normal processing uses eight workers. The report shows the vessel count, combined weight, overweight-container count, and up to five example warnings. Its wording and weight rules are unchanged; warning order is now repeatable.
@@ -73,8 +73,8 @@ Input errors include the manifest filename, line number and reason. This helps c
 After building the application, compile and run the checks in PowerShell:
 
 ```powershell
-javac --release 21 -cp target/classes -d target/test-classes src/test/java/TallyChecks.java
-java -cp "target/classes;target/test-classes" TallyChecks
+javac --release 21 -cp target/classes -d target/test-classes src/test/java/com/amalitech/training/duatimber/TallyChecks.java
+java -cp "target/classes;target/test-classes" com.amalitech.training.duatimber.TallyChecks
 ```
 
 On Linux or macOS, use `:` instead of `;` between classpath entries. These checks run explicitly; `mvn test` does not automatically execute them. The suite exits nonzero if any check fails.
@@ -88,14 +88,14 @@ Fixtures run under temporary directories inside `target/` and are removed afterw
 Run 200 repetitions with 16 workers:
 
 ```shell
-java -cp target/classes BatchTally stress 200 16
+java -cp target/classes com.amalitech.training.duatimber.BatchTally stress 200 16
 ```
 
 The arguments are repetitions followed by workers. To repeat the recorded workloads, run the command above three times, then run:
 
 ```shell
-java -cp target/classes BatchTally stress 200 1
-java -cp target/classes BatchTally stress 500 32
+java -cp target/classes com.amalitech.training.duatimber.BatchTally stress 200 1
+java -cp target/classes com.amalitech.training.duatimber.BatchTally stress 500 32
 ```
 
 The original and corrected tests used Java 21 on Windows with the same sample dataset:
@@ -132,7 +132,7 @@ The dataset contains 150 manifests with 60 records each: 9,000 containers.
 To recreate it:
 
 ```shell
-java -cp target/classes BatchTally generate
+java -cp target/classes com.amalitech.training.duatimber.BatchTally generate
 ```
 
 This deletes existing `.log` files in `data/` and replaces `EXPECTED.txt`. Use it only for sample data. A fixed random seed keeps the dataset repeatable. The generator intentionally produces the original domestic/export dataset; it remains independent of the processing rules.
@@ -140,25 +140,35 @@ This deletes existing `.log` files in `data/` and replaces `EXPECTED.txt`. Use i
 ## Project structure
 
 ```text
-java-advanced-b-dua-timber-exporters/
-├── src/
-│   ├── main/java/
-│   │   ├── BatchTally.java                # Command-line entry point
-│   │   ├── ManifestTally.java             # Parallel processing and reporting
-│   │   ├── ManifestFiles.java             # File discovery and reader counts
-│   │   ├── TallyResult.java               # Immutable processing results
-│   │   ├── ConsignmentType.java           # Legal weight rules
-│   │   ├── ManifestRecord.java            # Record parsing and validation
-│   │   ├── SampleDataGenerator.java       # Sample-data generation
-│   │   └── StressHarness.java             # Repeated aggregate checks
-│   └── test/java/
-│       └── TallyChecks.java               # Regression checks
-├── data/                                  # Sample manifests and expected results
-├── evidence-before/                       # Original stress evidence
-├── evidence-after/                        # Corrected stress evidence
-├── DIAGNOSIS.md                           # Original findings and risks
-├── README.md                              # Setup, design and verification
-├── pom.xml                                # Maven configuration
-├── .gitignore                             # Files excluded from Git
-└── target/                                # Generated files; ignored by Git
+src/
+├── main/java/com/amalitech/training/duatimber/
+│   ├── BatchTally.java                     # Command-line entry point
+│   ├── model/
+│   │   ├── ConsignmentType.java            # Weight rules and warning text
+│   │   ├── ManifestRecord.java             # Parsed container records
+│   │   └── TallyResult.java                # Immutable completed results
+│   ├── io/
+│   │   ├── ManifestFiles.java              # File discovery and opening
+│   │   └── ManifestReader.java             # Reader-opening interface
+│   ├── service/
+│   │   ├── ManifestProcessor.java          # Processes one manifest
+│   │   └── ManifestTally.java              # Schedules and combines results
+│   ├── reporting/
+│   │   └── ReportFormatter.java            # Builds the report text
+│   └── tools/
+│       ├── ReaderTracker.java              # Optional harness reader counts
+│       ├── SampleDataGenerator.java        # Sample-data generation
+│       └── StressHarness.java              # Repeated aggregate checks
+└── test/java/com/amalitech/training/duatimber/
+    └── TallyChecks.java                    # Regression checks
+
+data/                                       # Sample manifests and expected results
+evidence-before/                            # Original stress evidence
+evidence-after/                             # Recorded corrected stress evidence
+DIAGNOSIS.md                                # Original findings and risks
+README.md                                   # Setup, design and verification
+pom.xml                                     # Maven configuration
+target/                                     # Generated files; ignored by Git
 ```
+
+The application entry point is `com.amalitech.training.duatimber.BatchTally`. Existing evidence records the source layout and commands used at the time; it will be refreshed after the remaining review changes.

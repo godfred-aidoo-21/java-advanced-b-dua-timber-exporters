@@ -1,3 +1,5 @@
+package com.amalitech.training.duatimber.io;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -10,16 +12,16 @@ import java.util.Comparator;
 import java.util.List;
 
 /** Locates and opens manifest files. */
-final class ManifestFiles {
-    static final Path DATA = Paths.get("data");
+public final class ManifestFiles {
+    public static final Path DATA = Paths.get("data");
 
     private ManifestFiles() {}
 
-    static BufferedReader openLog(Path f) throws IOException {
+    public static BufferedReader openLog(Path f) throws IOException {
         return new BufferedReader(new FileReader(f.toFile()));
     }
 
-    static List<Path> listData() throws IOException {
+    public static List<Path> listData() throws IOException {
         List<Path> out = new ArrayList<>();
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(DATA, "*.log")) {
             for (Path p : ds) out.add(p);

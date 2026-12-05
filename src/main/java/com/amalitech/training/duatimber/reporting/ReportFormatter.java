@@ -1,8 +1,12 @@
+package com.amalitech.training.duatimber.reporting;
+
+import com.amalitech.training.duatimber.model.TallyResult;
+
 /** Formats completed batch results without writing to global output streams. */
-final class ReportFormatter {
+public final class ReportFormatter {
     private ReportFormatter() {}
 
-    static String formatReport(TallyResult result, long grandTotal) {
+    public static String formatReport(TallyResult result, long grandTotal) {
         String newline = System.lineSeparator();
         StringBuilder report = new StringBuilder();
         report.append(result.totals().size()).append(" vessels loaded, ")

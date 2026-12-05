@@ -1,3 +1,7 @@
+package com.amalitech.training.duatimber.tools;
+
+import com.amalitech.training.duatimber.io.ManifestFiles;
+
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -7,13 +11,13 @@ import java.util.Random;
 import java.util.Set;
 
 /** Creates repeatable sample manifests and their expected results. */
-final class SampleDataGenerator {
+public final class SampleDataGenerator {
     static final int FILES = 150;
     static final int RECORDS_PER_FILE = 60;
 
     private SampleDataGenerator() {}
 
-    static void generate() throws IOException {
+    public static void generate() throws IOException {
         Files.createDirectories(ManifestFiles.DATA);
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(ManifestFiles.DATA, "*.log")) {
             for (Path p : ds) Files.delete(p);

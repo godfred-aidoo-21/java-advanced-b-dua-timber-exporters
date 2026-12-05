@@ -1,11 +1,17 @@
+package com.amalitech.training.duatimber.tools;
+
+import com.amalitech.training.duatimber.io.ManifestFiles;
+import com.amalitech.training.duatimber.service.ManifestProcessor;
+import com.amalitech.training.duatimber.service.ManifestTally;
+
 import java.nio.file.Files;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Repeats the tally and compares its results with the expected answer. */
-final class StressHarness {
+public final class StressHarness {
     private StressHarness() {}
 
-    static void stress(int runs, int threads) throws Exception {
+    public static void stress(int runs, int threads) throws Exception {
         String[] e = Files.readString(ManifestFiles.DATA.resolve("EXPECTED.txt")).trim().split(",");
         long expGrand = Long.parseLong(e[0]), expScalar = Long.parseLong(e[1]);
         int expWarnings = Integer.parseInt(e[2]);

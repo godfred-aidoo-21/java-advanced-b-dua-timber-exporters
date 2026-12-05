@@ -1,3 +1,9 @@
+package com.amalitech.training.duatimber;
+
+import com.amalitech.training.duatimber.service.ManifestTally;
+import com.amalitech.training.duatimber.tools.SampleDataGenerator;
+import com.amalitech.training.duatimber.tools.StressHarness;
+
 /** Command-line entry point for running, generating, or stress-testing manifests. */
 public class BatchTally {
     public static void main(String[] args) throws Exception {

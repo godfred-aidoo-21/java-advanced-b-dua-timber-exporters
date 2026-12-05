@@ -1,3 +1,9 @@
+package com.amalitech.training.duatimber.service;
+
+import com.amalitech.training.duatimber.io.ManifestFiles;
+import com.amalitech.training.duatimber.model.TallyResult;
+import com.amalitech.training.duatimber.reporting.ReportFormatter;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -16,31 +22,31 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /** Coordinates parallel manifest processing, combines completed results, and prints the daily report. */
-final class ManifestTally {
+public final class ManifestTally {
     private final ManifestProcessor processor;
     // Only the thread coordinating the tally changes these combined results.
     private final Map<String, Long> totals = new HashMap<>();
     private long overweightContainers = 0;
     private final Set<String> warnings = new LinkedHashSet<>();
 
-    ManifestTally() {
+    public ManifestTally() {
         this(new ManifestProcessor());
     }
 
-    ManifestTally(ManifestProcessor processor) {
+    public ManifestTally(ManifestProcessor processor) {
         this.processor = Objects.requireNonNull(processor);
     }
 
     // Return snapshots so callers cannot change the results or observe later resets.
-    Map<String, Long> totals() {
+    public Map<String, Long> totals() {
         return Map.copyOf(totals);
     }
 
-    long overweightContainers() {
+    public long overweightContainers() {
         return overweightContainers;
     }
 
-    List<String> warnings() {
+    public List<String> warnings() {
         return List.copyOf(warnings);
     }
 
@@ -53,12 +59,12 @@ final class ManifestTally {
         warnings.addAll(result.warnings());
     }
 
-    long tally(int threads) throws Exception {
+    public long tally(int threads) throws Exception {
         return tally(threads, Duration.ofMinutes(1));
     }
 
     // A shorter limit can be supplied when verifying timeout handling.
-    long tally(int threads, Duration timeout) throws Exception {
+    public long tally(int threads, Duration timeout) throws Exception {
         if (timeout.isZero() || timeout.isNegative()) {
             throw new IllegalArgumentException("processing timeout must be positive");
         }
@@ -115,7 +121,7 @@ final class ManifestTally {
         }
     }
 
-    void runOnce() throws Exception {
+    public void runOnce() throws Exception {
         long grand = tally(8);
         TallyResult result = new TallyResult(totals, overweightContainers, warnings());
         System.out.print(ReportFormatter.formatReport(result, grand));

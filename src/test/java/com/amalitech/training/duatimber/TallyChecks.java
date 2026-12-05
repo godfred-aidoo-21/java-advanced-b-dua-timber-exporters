@@ -1,3 +1,12 @@
+package com.amalitech.training.duatimber;
+
+import com.amalitech.training.duatimber.io.ManifestFiles;
+import com.amalitech.training.duatimber.model.TallyResult;
+import com.amalitech.training.duatimber.reporting.ReportFormatter;
+import com.amalitech.training.duatimber.service.ManifestProcessor;
+import com.amalitech.training.duatimber.service.ManifestTally;
+import com.amalitech.training.duatimber.tools.ReaderTracker;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -192,7 +201,7 @@ public class TallyChecks {
     private static void extensionCheck() throws Exception {
         Path directory = Files.createDirectory(scratch.resolve("extension"));
         Path file = directory.resolve("ConsignmentType.java");
-        String source = Files.readString(Path.of("src/main/java/ConsignmentType.java"));
+        String source = Files.readString(Path.of("src/main/java/com/amalitech/training/duatimber/model/ConsignmentType.java"));
         String extended = source.replace("    EXPORT;", "    EXPORT,\n    TRANSHIPMENT;");
         require(!extended.equals(source), "extension fixture did not add a type");
         Files.writeString(file, extended);
@@ -229,7 +238,7 @@ public class TallyChecks {
         String classpath = String.join(java.io.File.pathSeparator, entries);
         Path log = directory.resolve("output.txt");
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-        Process process = new ProcessBuilder(java, "-cp", classpath, "TallyChecks", mode)
+        Process process = new ProcessBuilder(java, "-cp", classpath, TallyChecks.class.getName(), mode)
                 .directory(directory.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         if (!process.waitFor(30, TimeUnit.SECONDS)) {
             process.destroyForcibly().waitFor();

@@ -1,3 +1,11 @@
+package com.amalitech.training.duatimber.service;
+
+import com.amalitech.training.duatimber.io.ManifestFiles;
+import com.amalitech.training.duatimber.io.ManifestReader;
+import com.amalitech.training.duatimber.model.ConsignmentType;
+import com.amalitech.training.duatimber.model.ManifestRecord;
+import com.amalitech.training.duatimber.model.TallyResult;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -10,19 +18,19 @@ import java.util.Objects;
 import java.util.Set;
 
 /** Reads one manifest and returns its independent, completed result. */
-final class ManifestProcessor {
+public final class ManifestProcessor {
     private final ManifestReader readers;
 
-    ManifestProcessor() {
+    public ManifestProcessor() {
         this(ManifestFiles::openLog);
     }
 
-    ManifestProcessor(ManifestReader readers) {
+    public ManifestProcessor(ManifestReader readers) {
         this.readers = Objects.requireNonNull(readers);
     }
 
     // Each file task owns its collections and returns a completed snapshot.
-    TallyResult processFile(Path f) throws IOException {
+    public TallyResult processFile(Path f) throws IOException {
         Map<String, Long> fileTotals = new LinkedHashMap<>();
         long fileOverweight = 0;
         Set<String> fileWarnings = new LinkedHashSet<>();
