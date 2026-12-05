@@ -8,31 +8,15 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
-/** Locates manifest files and tracks reader usage for the stress harness. */
+/** Locates and opens manifest files. */
 final class ManifestFiles {
     static final Path DATA = Paths.get("data");
-    static final AtomicInteger READERS_OPENED = new AtomicInteger();
-    static final AtomicInteger READERS_CLOSED = new AtomicInteger();
 
     private ManifestFiles() {}
 
     static BufferedReader openLog(Path f) throws IOException {
-        BufferedReader reader = new BufferedReader(new FileReader(f.toFile())) {
-            private boolean closed;
-
-            @Override
-            public void close() throws IOException {
-                if (!closed) {
-                    super.close();
-                    closed = true;
-                    READERS_CLOSED.incrementAndGet();
-                }
-            }
-        };
-        READERS_OPENED.incrementAndGet();
-        return reader;
+        return new BufferedReader(new FileReader(f.toFile()));
     }
 
     static List<Path> listData() throws IOException {

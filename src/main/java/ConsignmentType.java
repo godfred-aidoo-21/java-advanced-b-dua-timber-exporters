@@ -3,7 +3,12 @@ enum ConsignmentType {
     DOMESTIC,
     EXPORT;
 
-    record WeightRule(long limit, String label) {}
+    record WeightRule(long limit, String label) {
+        String formatWarning(String container, String vessel, long weight) {
+            return "Overweight: " + container + " on " + vessel + ", " + weight
+                    + " kg (" + label + " limit " + limit + ")";
+        }
+    }
 
     WeightRule rule() {
         // No default: a new type must be given a rule before compilation succeeds.

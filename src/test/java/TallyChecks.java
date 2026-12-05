@@ -1,6 +1,4 @@
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -20,6 +18,8 @@ import javax.tools.ToolProvider;
 
 /** Dependency-free regression suite. Run from the project root; see README.md. */
 public class TallyChecks {
+    private static final ReaderTracker READERS = new ReaderTracker();
+    private static final ManifestProcessor PROCESSOR = new ManifestProcessor(READERS);
     private static int passed;
     private static int failed;
     private static Path scratch;
@@ -96,7 +96,7 @@ public class TallyChecks {
         Path file = scratch.resolve("boundaries.log");
         Files.writeString(file, "V,E1,EXPORT,25999\nV,E2,EXPORT,26000\nV,E3,EXPORT,26001\n"
                 + "V,D1,DOMESTIC,27999\nV,D2,DOMESTIC,28000\nV,D3,DOMESTIC,28001\nV,Z,DOMESTIC,0\n");
-        var result = ManifestTally.processFile(file);
+        var result = PROCESSOR.processFile(file);
         require(result.totals().equals(Map.of("V", 162000L)), "wrong weight total");
         require(result.overweightContainers() == 2, "limits must be strictly exceeded");
         require(result.warnings().equals(List.of(
@@ -118,7 +118,7 @@ public class TallyChecks {
         for (String[] input : cases) {
             Files.writeString(file, "V,GOOD,EXPORT,1\n" + input[0] + "\n");
             try {
-                ManifestTally.processFile(file);
+                PROCESSOR.processFile(file);
                 throw new AssertionError("invalid record accepted: " + input[0]);
             } catch (IOException expected) {
                 String message = expected.getMessage();
@@ -130,19 +130,30 @@ public class TallyChecks {
     }
 
     private static void readerCounts() throws Exception {
-        int opened = ManifestFiles.READERS_OPENED.get();
+        int opened = READERS.opened();
         try {
-            ManifestFiles.openLog(scratch.resolve("missing.log"));
+            READERS.open(scratch.resolve("missing.log"));
             throw new AssertionError("missing file opened");
         } catch (IOException expected) {}
-        require(ManifestFiles.READERS_OPENED.get() == opened, "failed open counted");
+        require(READERS.opened() == opened, "failed open counted");
         Path file = scratch.resolve("reader.log");
         Files.writeString(file, "V,C,EXPORT,1\n");
-        var reader = ManifestFiles.openLog(file);
-        int closed = ManifestFiles.READERS_CLOSED.get();
+        var reader = READERS.open(file);
+        int closed = READERS.closed();
         reader.close();
         reader.close();
-        require(ManifestFiles.READERS_CLOSED.get() == closed + 1, "double close counted twice");
+        require(READERS.closed() == closed + 1, "double close counted twice");
+        int trackedOpened = READERS.opened();
+        int trackedClosed = READERS.closed();
+        new ManifestProcessor().processFile(file);
+        require(READERS.opened() == trackedOpened && READERS.closed() == trackedClosed,
+                "normal processing changed unrelated harness counters");
+        ReaderTracker separateReaders = new ReaderTracker();
+        new ManifestProcessor(separateReaders).processFile(file);
+        require(separateReaders.opened() == 1 && separateReaders.closed() == 1,
+                "separate tracker did not count its own reader");
+        require(READERS.opened() == trackedOpened && READERS.closed() == trackedClosed,
+                "reader trackers leaked state between runs");
         balanced();
     }
 
@@ -167,7 +178,7 @@ public class TallyChecks {
         }
         List<String> warningOrder = null;
         for (int threads : new int[] {1, 8, 16, 32}) {
-            var job = new ManifestTally();
+            var job = new ManifestTally(PROCESSOR);
             require(job.tally(threads) == 191802923L && job.totals().size() == 150, "wrong sample totals");
             require(job.totals().equals(totals), "incorrect per-vessel total");
             require(job.overweightContainers() == count && count == 251, "incorrect overweight count");
@@ -201,11 +212,11 @@ public class TallyChecks {
     private static void fileOverflow() throws Exception {
         Path file = scratch.resolve("overflow.log");
         Files.writeString(file, "V,C1,EXPORT,9223372036854775806\nV,C2,EXPORT,1\n");
-        require(ManifestTally.processFile(file).totals().get("V") == Long.MAX_VALUE,
+        require(PROCESSOR.processFile(file).totals().get("V") == Long.MAX_VALUE,
                 "largest supported vessel total was rejected");
         Files.writeString(file, "V,C1,EXPORT,9223372036854775807\nV,C2,EXPORT,1\n");
         try {
-            var result = ManifestTally.processFile(file);
+            var result = PROCESSOR.processFile(file);
             throw new AssertionError("overflow accepted as " + result.totals().get("V") + " kg");
         } catch (ArithmeticException | IOException expected) {}
         balanced();
@@ -225,11 +236,14 @@ public class TallyChecks {
             throw new AssertionError("child process did not finish");
         }
         require(process.exitValue() == 0, Files.readString(log).strip());
+        if (mode.equals("failure")) {
+            require(Files.readString(log).isEmpty(), "failed batch printed a partial report");
+        }
     }
 
     private static void child(String mode) throws Exception {
         if (mode.equals("missing")) {
-            var job = new ManifestTally();
+            var job = new ManifestTally(PROCESSOR);
             try { job.tally(4); throw new AssertionError("missing directory accepted"); }
             catch (IOException expected) {}
             empty(job);
@@ -242,7 +256,7 @@ public class TallyChecks {
             Files.writeString(first, "V,C1,EXPORT,9223372036854775807\n");
             String vessel = mode.equals("overflow-files") ? "V" : "OTHER";
             Files.writeString(second, vessel + ",C2,EXPORT,1\n");
-            var job = new ManifestTally();
+            var job = new ManifestTally(PROCESSOR);
             Files.writeString(first, "V,C1,EXPORT,9223372036854775806\n");
             require(job.tally(4) == Long.MAX_VALUE, "largest supported combined total was rejected");
             Files.writeString(first, "V,C1,EXPORT,9223372036854775807\n");
@@ -255,7 +269,7 @@ public class TallyChecks {
         }
         if (mode.equals("completion")) {
             Files.writeString(first, "V,C,EXPORT,1\n".repeat(200000));
-            var job = new ManifestTally();
+            var job = new ManifestTally(PROCESSOR);
             try { job.tally(1, Duration.ofNanos(1)); throw new AssertionError("timeout ignored"); }
             catch (TimeoutException expected) {}
             empty(job);
@@ -275,7 +289,7 @@ public class TallyChecks {
         Files.writeString(first, "B,E1,EXPORT,25999\nB,E2,EXPORT,26000\nB,E3,EXPORT,26001\n"
                 + "B,D1,DOMESTIC,27999\nB,D2,DOMESTIC,28000\nB,D3,DOMESTIC,28001\nS,DUP,EXPORT,27000\n");
         Files.writeString(second, "S,DUP,EXPORT,27000\n");
-        var job = new ManifestTally();
+        var job = new ManifestTally(PROCESSOR);
         require(job.tally(8) == 216000 && job.overweightContainers() == 4, "wrong fixture total or count");
         require(job.totals().equals(Map.of("B", 162000L, "S", 54000L)), "shared vessel not combined");
         List<String> warnings = List.of("Overweight: E3 on B, 26001 kg (export limit 26000)",
@@ -292,15 +306,26 @@ public class TallyChecks {
                 throw new AssertionError("caller can change combined warnings");
             } catch (UnsupportedOperationException expected) {}
             require(job.tally(1) == 216000 && job.warnings().equals(warnings), "repeat call changed result");
-            String report = captureReport(job, false);
+            long grand = job.tally(8);
+            String report = ReportFormatter.formatReport(
+                    new TallyResult(job.totals(), job.overweightContainers(), job.warnings()), grand);
             String expected = "2 vessels loaded, 216000 kg in total.\n4 containers over their legal limit, for example:\n"
                     + "  " + String.join("\n  ", warnings) + "\n";
             require(report.replace("\r\n", "\n").equals(expected), "report wording changed");
+            String limited = ReportFormatter.formatReport(new TallyResult(Map.of("V", 1L), 6,
+                    List.of("first", "second", "third", "fourth", "fifth", "sixth")), 1);
+            require(limited.endsWith("  fifth" + System.lineSeparator()) && !limited.contains("sixth"),
+                    "report must contain at most five example warnings");
         } else if (mode.equals("failure")) {
             Map<String, Long> savedTotals = job.totals();
             List<String> savedWarnings = job.warnings();
             Files.writeString(second, "V,BAD,EXPORT,nope\n");
-            require(captureReport(job, true).isEmpty(), "failed batch printed success");
+            try {
+                job.runOnce();
+                throw new AssertionError("failed batch returned successfully");
+            } catch (IOException expected) {
+                require(expected.getMessage().contains("b.log"), "missing failure context");
+            }
             require(savedTotals.equals(Map.of("B", 162000L, "S", 54000L))
                     && savedWarnings.equals(warnings), "saved snapshots changed after batch reset");
             empty(job);
@@ -318,23 +343,8 @@ public class TallyChecks {
         clean();
     }
 
-    private static String captureReport(ManifestTally job, boolean shouldFail) throws Exception {
-        PrintStream original = System.out;
-        var bytes = new ByteArrayOutputStream();
-        try (var stream = new PrintStream(bytes)) {
-            System.setOut(stream);
-            try {
-                job.runOnce();
-                require(!shouldFail, "failed batch returned successfully");
-            } catch (IOException expected) {
-                require(shouldFail && expected.getMessage().contains("b.log"), "unexpected error");
-            }
-        } finally { System.setOut(original); }
-        return bytes.toString(java.nio.charset.StandardCharsets.UTF_8);
-    }
-
     private static void balanced() {
-        require(ManifestFiles.READERS_OPENED.get() == ManifestFiles.READERS_CLOSED.get(), "reader leak");
+        require(READERS.opened() == READERS.closed(), "reader leak");
     }
 
     private static void clean() {

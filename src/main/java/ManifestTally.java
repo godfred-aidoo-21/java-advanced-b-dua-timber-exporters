@@ -1,14 +1,12 @@
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InterruptedIOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -19,10 +17,19 @@ import java.util.concurrent.TimeoutException;
 
 /** Coordinates parallel manifest processing, combines completed results, and prints the daily report. */
 final class ManifestTally {
+    private final ManifestProcessor processor;
     // Only the thread coordinating the tally changes these combined results.
     private final Map<String, Long> totals = new HashMap<>();
     private long overweightContainers = 0;
     private final Set<String> warnings = new LinkedHashSet<>();
+
+    ManifestTally() {
+        this(new ManifestProcessor());
+    }
+
+    ManifestTally(ManifestProcessor processor) {
+        this.processor = Objects.requireNonNull(processor);
+    }
 
     // Return snapshots so callers cannot change the results or observe later resets.
     Map<String, Long> totals() {
@@ -35,42 +42,6 @@ final class ManifestTally {
 
     List<String> warnings() {
         return List.copyOf(warnings);
-    }
-
-    // Each file task owns its collections and returns a completed snapshot.
-    static TallyResult processFile(Path f) throws IOException {
-        Map<String, Long> fileTotals = new LinkedHashMap<>();
-        long fileOverweight = 0;
-        Set<String> fileWarnings = new LinkedHashSet<>();
-        long lineNumber = 0;
-        try (BufferedReader r = ManifestFiles.openLog(f)) {
-            String line;
-            while ((line = r.readLine()) != null) {
-                lineNumber++;
-                // Cancellation is cooperative; a blocked read must return first.
-                if (Thread.currentThread().isInterrupted()) {
-                    throw new InterruptedIOException("manifest processing interrupted");
-                }
-                ManifestRecord record = ManifestRecord.parse(line, f, lineNumber);
-                String key = record.vessel();
-                String id = record.container();
-                ConsignmentType type = record.type();
-                long value = record.weight();
-                ConsignmentType.WeightRule rule = type.rule();
-                fileTotals.put(key, Math.addExact(fileTotals.getOrDefault(key, 0L), value));
-                if (value > rule.limit()) {
-                    fileOverweight++;
-                    fileWarnings.add("Overweight: " + id + " on " + key + ", " + value
-                            + " kg (" + rule.label() + " limit " + rule.limit() + ")");
-                }
-            }
-        } catch (ArithmeticException e) {
-            throw new IOException(f + ": line " + lineNumber
-                    + ": vessel weight exceeds the supported range", e);
-        } catch (IOException e) {
-            throw new IOException("could not process " + f + ": " + e.getMessage(), e);
-        }
-        return new TallyResult(fileTotals, fileOverweight, new ArrayList<>(fileWarnings));
     }
 
     // Called by the coordinating thread after collecting a worker result.
@@ -101,7 +72,7 @@ final class ManifestTally {
         try (ExecutorService pool = Executors.newFixedThreadPool(threads)) {
             try {
                 for (Path f : files) {
-                    results.add(pool.submit(() -> processFile(f)));
+                    results.add(pool.submit(() -> processor.processFile(f)));
                 }
                 pool.shutdown();
                 if (!pool.awaitTermination(timeoutNanos, TimeUnit.NANOSECONDS)) {
@@ -146,8 +117,7 @@ final class ManifestTally {
 
     void runOnce() throws Exception {
         long grand = tally(8);
-        System.out.println(totals.size() + " vessels loaded, " + grand + " kg in total.");
-        System.out.println(overweightContainers + " containers over their legal limit, for example:");
-        warnings.stream().limit(5).forEach(w -> System.out.println("  " + w));
+        TallyResult result = new TallyResult(totals, overweightContainers, warnings());
+        System.out.print(ReportFormatter.formatReport(result, grand));
     }
 }
