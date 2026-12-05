@@ -19,13 +19,20 @@ final class ManifestFiles {
     private ManifestFiles() {}
 
     static BufferedReader openLog(Path f) throws IOException {
-        READERS_OPENED.incrementAndGet();
-        return new BufferedReader(new FileReader(f.toFile())) {
-            @Override public void close() throws IOException {
-                READERS_CLOSED.incrementAndGet();
-                super.close();
+        BufferedReader reader = new BufferedReader(new FileReader(f.toFile())) {
+            private boolean closed;
+
+            @Override
+            public void close() throws IOException {
+                if (!closed) {
+                    super.close();
+                    closed = true;
+                    READERS_CLOSED.incrementAndGet();
+                }
             }
         };
+        READERS_OPENED.incrementAndGet();
+        return reader;
     }
 
     static List<Path> listData() throws IOException {

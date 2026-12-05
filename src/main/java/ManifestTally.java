@@ -23,8 +23,7 @@ final class ManifestTally {
         Map<String, Long> fileTotals = new LinkedHashMap<>();
         long fileOverweight = 0;
         List<String> fileWarnings = new ArrayList<>();
-        try {
-            BufferedReader r = ManifestFiles.openLog(f);
+        try (BufferedReader r = ManifestFiles.openLog(f)) {
             String line;
             while ((line = r.readLine()) != null) {
                 String[] p = line.split(",");
