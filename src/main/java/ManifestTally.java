@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -11,13 +12,16 @@ import java.util.concurrent.TimeUnit;
 
 /** Processes manifests and prints the daily report. Known defects are documented in DIAGNOSIS.md. */
 final class ManifestTally {
-    // Shared tallies. These are final, so they are safe to share... right?
+    // Combined results. Main-thread-only aggregation will be introduced in step III.
     final Map<String, Long> totals = new HashMap<>();   // kilograms loaded per vessel
     long overweightContainers = 0;                                   // containers over their legal limit
     final List<String> warnings = new ArrayList<>();     // one flag per overweight container
 
-    // Read one log file and add its records to the shared tallies.
-    void processFile(Path f) {
+    // Each file task owns its collections and returns a completed snapshot.
+    static TallyResult processFile(Path f) {
+        Map<String, Long> fileTotals = new LinkedHashMap<>();
+        long fileOverweight = 0;
+        List<String> fileWarnings = new ArrayList<>();
         try {
             BufferedReader r = ManifestFiles.openLog(f);
             String line;
@@ -28,25 +32,39 @@ final class ManifestTally {
                 String type = p[2];
                 long value = Long.parseLong(p[3]);
                 if (type.equals("DOMESTIC")) {
-                    totals.put(key, totals.getOrDefault(key, 0L) + value);
+                    fileTotals.put(key, fileTotals.getOrDefault(key, 0L) + value);
                     if (value > 28000) {
-                        overweightContainers = overweightContainers + 1;
-                        addWarning("Overweight: " + id + " on " + key + ", " + value + " kg (domestic limit 28000)");
+                        fileOverweight++;
+                        addWarning(fileWarnings, "Overweight: " + id + " on " + key + ", " + value
+                                + " kg (domestic limit 28000)");
                     }
                 } else if (type.equals("EXPORT")) {
-                    totals.put(key, totals.getOrDefault(key, 0L) + value);
+                    fileTotals.put(key, fileTotals.getOrDefault(key, 0L) + value);
                     if (value > 26000) {
-                        overweightContainers = overweightContainers + 1;
-                        addWarning("Overweight: " + id + " on " + key + ", " + value + " kg (export limit 26000)");
+                        fileOverweight++;
+                        addWarning(fileWarnings, "Overweight: " + id + " on " + key + ", " + value
+                                + " kg (export limit 26000)");
                     }
                 }
             }
         } catch (IOException e) {
             System.out.println("could not read " + f + ": " + e.getMessage());
         }
+        return new TallyResult(fileTotals, fileOverweight, fileWarnings);
     }
 
-    void addWarning(String msg) {
+    // Transitional bridge: step III will move this combining work to the main thread.
+    void combineResult(TallyResult result) {
+        for (var entry : result.totals().entrySet()) {
+            totals.merge(entry.getKey(), entry.getValue(), Long::sum);
+        }
+        overweightContainers += result.overweightContainers();
+        for (String warning : result.warnings()) {
+            addWarning(warnings, warning);
+        }
+    }
+
+    private static void addWarning(List<String> warnings, String msg) {
         boolean seen = false;
         for (String w : warnings) {
             if (w.equals(msg)) { seen = true; break; }
@@ -57,7 +75,7 @@ final class ManifestTally {
     long tally(int threads) throws Exception {
         totals.clear(); overweightContainers = 0; warnings.clear();
         ExecutorService pool = Executors.newFixedThreadPool(threads);
-        for (Path f : ManifestFiles.listData()) pool.execute(() -> processFile(f));
+        for (Path f : ManifestFiles.listData()) pool.execute(() -> combineResult(processFile(f)));
         pool.shutdown();
         pool.awaitTermination(1, TimeUnit.MINUTES);
         long grand = 0;
