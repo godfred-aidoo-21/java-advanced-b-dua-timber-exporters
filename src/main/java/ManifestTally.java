@@ -42,13 +42,16 @@ final class ManifestTally {
                 ConsignmentType type = record.type();
                 long value = record.weight();
                 ConsignmentType.WeightRule rule = type.rule();
-                fileTotals.put(key, fileTotals.getOrDefault(key, 0L) + value);
+                fileTotals.put(key, Math.addExact(fileTotals.getOrDefault(key, 0L), value));
                 if (value > rule.limit()) {
                     fileOverweight++;
                     addWarning(fileWarnings, "Overweight: " + id + " on " + key + ", " + value
                             + " kg (" + rule.label() + " limit " + rule.limit() + ")");
                 }
             }
+        } catch (ArithmeticException e) {
+            throw new IOException(f + ": line " + lineNumber
+                    + ": vessel weight exceeds the supported range", e);
         } catch (IOException e) {
             throw new IOException("could not process " + f + ": " + e.getMessage(), e);
         }
@@ -58,7 +61,7 @@ final class ManifestTally {
     // Called by the coordinating thread after collecting a worker result.
     private void combineResult(TallyResult result) {
         for (var entry : result.totals().entrySet()) {
-            totals.merge(entry.getKey(), entry.getValue(), Long::sum);
+            totals.merge(entry.getKey(), entry.getValue(), Math::addExact);
         }
         overweightContainers += result.overweightContainers();
         for (String warning : result.warnings()) {
@@ -118,12 +121,22 @@ final class ManifestTally {
                 pool.shutdownNow();
             }
         }
-        for (TallyResult result : completed) {
-            combineResult(result);
+        try {
+            for (TallyResult result : completed) {
+                combineResult(result);
+            }
+            long grand = 0;
+            for (long weight : totals.values()) {
+                grand = Math.addExact(grand, weight);
+            }
+            return grand;
+        } catch (ArithmeticException e) {
+            // Overflow invalidates the entire batch, including any results combined so far.
+            totals.clear();
+            overweightContainers = 0;
+            warnings.clear();
+            throw new IOException("combined weight exceeds the supported range", e);
         }
-        long grand = 0;
-        for (long v : totals.values()) grand += v;
-        return grand;
     }
 
     void runOnce() throws Exception {

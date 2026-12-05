@@ -200,6 +200,9 @@ public class TallyChecks {
 
     private static void fileOverflow() throws Exception {
         Path file = scratch.resolve("overflow.log");
+        Files.writeString(file, "V,C1,EXPORT,9223372036854775806\nV,C2,EXPORT,1\n");
+        require(ManifestTally.processFile(file).totals().get("V") == Long.MAX_VALUE,
+                "largest supported vessel total was rejected");
         Files.writeString(file, "V,C1,EXPORT,9223372036854775807\nV,C2,EXPORT,1\n");
         try {
             var result = ManifestTally.processFile(file);
@@ -240,6 +243,9 @@ public class TallyChecks {
             String vessel = mode.equals("overflow-files") ? "V" : "OTHER";
             Files.writeString(second, vessel + ",C2,EXPORT,1\n");
             var job = new ManifestTally();
+            Files.writeString(first, "V,C1,EXPORT,9223372036854775806\n");
+            require(job.tally(4) == Long.MAX_VALUE, "largest supported combined total was rejected");
+            Files.writeString(first, "V,C1,EXPORT,9223372036854775807\n");
             try {
                 long grand = job.tally(4);
                 throw new AssertionError("overflow accepted as " + grand + " kg");
